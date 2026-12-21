@@ -133,3 +133,71 @@ export interface InventoryItem {
   quantity: number;
   unit: string;
   batchRef: string;
+  expiryDate: string; // YYYY-MM-DD
+  reorderLevel: number;
+  unitCost: number;
+  updatedAt: string;
+}
+
+export interface StockTransaction {
+  id: string;
+  itemId: string;
+  type: 'IN' | 'OUT';
+  quantity: number;
+  reason: string;
+  recordedBy: string;
+  recordedAt: string;
+}
+
+export interface InvoiceLineItem {
+  id: string;
+  description: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+}
+
+export interface PaymentRecord {
+  id: string;
+  amount: number;
+  method: 'Card' | 'Bank Transfer' | 'Cash' | 'Insurance Sim';
+  reference: string;
+  paidAt: string;
+  recordedBy: string;
+}
+
+export type InvoiceStatus = 'Unpaid' | 'Partial' | 'Paid' | 'Void';
+
+export interface Invoice {
+  id: string;
+  patientId: string;
+  serviceRef: string;
+  issuedDate: string;
+  dueDate: string;
+  items: InvoiceLineItem[];
+  subtotal: number;
+  discountAmount: number;
+  taxRate: number;
+  taxAmount: number;
+  totalAmount: number;
+  paidAmount: number;
+  balanceDue: number;
+  status: InvoiceStatus;
+  notes: string;
+  payments: PaymentRecord[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ActivityLog {
+  id: string;
+  timestamp: string;
+  userName: string;
+  userRole: string;
+  module: string;
+  action: string;
+  detail: string;
+}
+
+export interface HospitalSettings {
+  hospitalName: string;
