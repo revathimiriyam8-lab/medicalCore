@@ -201,3 +201,71 @@ export interface ActivityLog {
 
 export interface HospitalSettings {
   hospitalName: string;
+  address: string;
+  phone: string;
+  email: string;
+  timezone: string;
+  appointmentSlotMinutes: number;
+  workdayStart: string; // HH:MM
+  workdayEnd: string; // HH:MM
+  allowWeekendAppointments: boolean;
+  currencySymbol: string;
+  taxRatePercent: number;
+  invoicePrefix: string;
+  paymentTermsDays: number;
+  simulatorNotice: string;
+}
+
+export interface DashboardSummary {
+  totalPatients: number;
+  activePatients: number;
+  todayAppointments: number;
+  availableBeds: number;
+  totalBeds: number;
+  occupiedBeds: number;
+  maintenanceBeds: number;
+  currentAdmissions: number;
+  staffCount: number;
+  pendingBillsCount: number;
+  pendingBillsAmount: number;
+  lowStockCount: number;
+  expiringSoonCount: number;
+  departmentStats: Array<{
+    id: string;
+    name: string;
+    code: string;
+    staffCount: number;
+    todayAppointments: number;
+    activeAdmissions: number;
+  }>;
+  recentActivities: ActivityLog[];
+  todaySchedule: Array<Appointment & {
+    patientName: string;
+    doctorName: string;
+    departmentName: string;
+  }>;
+}
+
+export interface DemoAccountHint {
+  email: string;
+  role: UserRole;
+  name: string;
+  description: string;
+}
+
+export interface ApiErrorPayload {
+  error: string;
+}
+
+export type AppModule =
+  | 'dashboard'
+  | 'patients'
+  | 'staff'
+  | 'departments'
+  | 'appointments'
+  | 'admissions'
+  | 'beds'
+  | 'inventory'
+  | 'billing'
+  | 'reports'
+  | 'settings';
