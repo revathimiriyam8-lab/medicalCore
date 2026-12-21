@@ -110,3 +110,59 @@ export async function createBed(input: Partial<Bed>, actor: PublicUser): Promise
     const label = input.label!.trim().toUpperCase();
     if (beds.some((b) => b.wardId === input.wardId && b.label.toUpperCase() === label)) {
       throw new Error(`Bed ${label} already exists in this ward.`);
+    }
+    const bed: Bed = {
+      id: makeId('BED'),
+      wardId: input.wardId!,
+      label,
+      bedType: input.bedType && VALID_BED_TYPES.includes(input.bedType) ? input.bedType : 'General',
+      status: input.status === 'Maintenance' ? 'Maintenance' : 'Available',
+      currentAdmissionId: null,
+      notes: (input.notes || '').trim(),
+    };
+    beds.push(bed);
+    writeJson('beds', beds);
+    logActivity(actor, 'Beds', 'Added bed', `${bed.label} (${bed.bedType})`);
+    return bed;
+  });
+}
+
+export async function updateBedStatus(
+  bedId: string,
+  updates: { status?: BedStatus; notes?: string; bedType?: Bed['bedType'] },
+  actor: PublicUser,
+): Promise<Bed> {
+  return withStorageLock(() => {
+    const beds = readJson<Bed[]>('beds', []);
+    const idx = beds.findIndex((b) => b.id === bedId);
+    if (idx === -1) throw new Error('Bed not found.');
+    const bed = beds[idx];
+
+    if (updates.status) {
+      if (!VALID_BED_STATUSES.includes(updates.status)) {
+        throw new Error('Invalid bed status.');
+      }
+      if (bed.status === 'Occupied' && bed.currentAdmissionId && updates.status !== 'Occupied') {
+        throw new Error(
+          `Bed ${bed.label} is currently occupied by admission ${bed.currentAdmissionId}. Discharge the patient first.`,
+        );
+      }
+      if (updates.status === 'Occupied' && !bed.currentAdmissionId) {
+        throw new Error('Beds become Occupied automatically when a patient is admitted.');
+      }
+      bed.status = updates.status;
+    }
+
+    if (updates.bedType && VALID_BED_TYPES.includes(updates.bedType)) {
+      bed.bedType = updates.bedType;
+    }
+    if (updates.notes !== undefined) {
+      bed.notes = updates.notes.trim();
+    }
+
+    beds[idx] = bed;
+    writeJson('beds', beds);
+    logActivity(actor, 'Beds', 'Updated bed', `${bed.label} · ${bed.status}`);
+    return bed;
+  });
+}
