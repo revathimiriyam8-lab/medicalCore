@@ -136,3 +136,73 @@ export async function createAdmission(
     return admission;
   });
 }
+
+export async function updateAdmission(
+  id: string,
+  input: {
+    status?: Admission['status'];
+    expectedDischargeDate?: string;
+    dischargeDate?: string | null;
+    notes?: string;
+  },
+  actor: PublicUser,
+): Promise<Admission> {
+  return withStorageLock(() => {
+    const admissions = readJson<Admission[]>('admissions', []);
+    const idx = admissions.findIndex((a) => a.id === id);
+    if (idx === -1) throw new Error('Admission record not found.');
+    const existing = admissions[idx];
+    const today = new Date().toISOString().slice(0, 10);
+
+    if (existing.status === 'Discharged' && input.status && input.status !== 'Discharged') {
+      throw new Error('Discharged records cannot be reopened. Create a new admission instead.');
+    }
+
+    const nextStatus = input.status || existing.status;
+    existing.expectedDischargeDate =
+      input.expectedDischargeDate && /^\d{4}-\d{2}-\d{2}$/.test(input.expectedDischargeDate)
+        ? input.expectedDischargeDate
+        : existing.expectedDischargeDate;
+    if (input.notes !== undefined) {
+      existing.notes = input.notes.trim();
+    }
+    existing.updatedAt = today;
+
+    if (nextStatus === 'Discharged' && existing.status !== 'Discharged') {
+      existing.status = 'Discharged';
+      existing.dischargeDate =
+        input.dischargeDate && /^\d{4}-\d{2}-\d{2}$/.test(input.dischargeDate)
+          ? input.dischargeDate
+          : today;
+
+      // Release assigned bed
+      const beds = readJson<Bed[]>('beds', []);
+      const bedIdx = beds.findIndex((b) => b.id === existing.bedId);
+      if (bedIdx !== -1 && beds[bedIdx].currentAdmissionId === existing.id) {
+        beds[bedIdx].status = 'Available';
+        beds[bedIdx].currentAdmissionId = null;
+        beds[bedIdx].notes = 'Turned over after discharge';
+        writeJson('beds', beds);
+      }
+
+      logActivity(
+        actor,
+        'Admissions',
+        'Discharged patient',
+        `${existing.id} · Bed ${existing.bedId} released`,
+      );
+    } else {
+      existing.status = nextStatus;
+      logActivity(
+        actor,
+        'Admissions',
+        'Updated admission',
+        `${existing.id} · ${existing.status}`,
+      );
+    }
+
+    admissions[idx] = existing;
+    writeJson('admissions', admissions);
+    return existing;
+  });
+}
