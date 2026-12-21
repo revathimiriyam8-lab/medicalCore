@@ -120,3 +120,64 @@ export async function createInvoice(
     const today = new Date();
     const due = new Date(today.getTime() + (settings.paymentTermsDays || 30) * 86400000);
     const issuedDate = today.toISOString().slice(0, 10);
+    const dueDate = due.toISOString().slice(0, 10);
+
+    const invoices = readJson<Invoice[]>('invoices', []);
+    const seq = String(invoices.length + 101).padStart(3, '0');
+    const invoice: Invoice = {
+      id: `${settings.invoicePrefix || 'INV'}-${seq}`,
+      patientId: patient.id,
+      serviceRef: (input.serviceRef || 'Administrative Service').trim(),
+      issuedDate,
+      dueDate,
+      items: calc.items,
+      subtotal: calc.subtotal,
+      discountAmount: calc.discountAmount,
+      taxRate: Math.min(30, Math.max(0, Number(taxRate) || 0)),
+      taxAmount: calc.taxAmount,
+      totalAmount: calc.totalAmount,
+      paidAmount: 0,
+      balanceDue: calc.totalAmount,
+      status: calc.totalAmount === 0 ? 'Paid' : 'Unpaid',
+      notes: (input.notes || '').trim(),
+      payments: [],
+      createdAt: issuedDate,
+      updatedAt: issuedDate,
+    };
+
+    // Guard against duplicate sequence IDs
+    while (invoices.some((i) => i.id === invoice.id)) {
+      invoice.id = `${settings.invoicePrefix || 'INV'}-${Math.floor(200 + Math.random() * 799)}`;
+    }
+
+    invoices.unshift(invoice);
+    writeJson('invoices', invoices);
+    logActivity(
+      actor,
+      'Billing',
+      'Created invoice',
+      `${invoice.id} (${settings.currencySymbol}${invoice.totalAmount.toFixed(2)}) for ${patient.name}`,
+    );
+    return invoice;
+  });
+}
+
+export async function recordInvoicePayment(
+  invoiceId: string,
+  input: {
+    amount: number;
+    method: PaymentRecord['method'];
+    reference?: string;
+  },
+  actor: PublicUser,
+): Promise<Invoice> {
+  const validMethods: PaymentRecord['method'][] = [
+    'Card',
+    'Bank Transfer',
+    'Cash',
+    'Insurance Sim',
+  ];
+  const amount = round2(Number(input.amount));
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw new Error('Payment amount must be greater than zero.');
+  }
