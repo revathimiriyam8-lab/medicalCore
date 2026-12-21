@@ -184,3 +184,66 @@ export async function createAppointment(
     logActivity(
       actor,
       'Appointments',
+      'Scheduled appointment',
+      `${created.id} · ${patient.name} with ${doctor.name} on ${created.date} ${created.time}`,
+    );
+    return created;
+  });
+}
+
+export async function updateAppointment(
+  id: string,
+  input: Partial<Appointment>,
+  actor: PublicUser,
+): Promise<Appointment> {
+  return withStorageLock(() => {
+    const appointments = readJson<Appointment[]>('appointments', []);
+    const idx = appointments.findIndex((a) => a.id === id);
+    if (idx === -1) throw new Error('Appointment not found.');
+    const existing = appointments[idx];
+
+    const nextDate = input.date ?? existing.date;
+    const nextTime = input.time ?? existing.time;
+    const nextDoctor = input.doctorId ?? existing.doctorId;
+    const nextDuration = Number(input.durationMinutes) || existing.durationMinutes || 30;
+    const nextStatus =
+      input.status && VALID_STATUSES.includes(input.status) ? input.status : existing.status;
+
+    if (nextStatus !== 'Cancelled') {
+      const conflict = checkAppointmentConflict(appointments, {
+        doctorId: nextDoctor,
+        date: nextDate,
+        time: nextTime,
+        durationMinutes: nextDuration,
+        excludeId: existing.id,
+      });
+      if (conflict) {
+        throw new Error(
+          `Time slot conflict with existing appointment ${conflict.id} at ${conflict.time} on ${conflict.date}.`,
+        );
+      }
+    }
+
+    const updated: Appointment = {
+      ...existing,
+      doctorId: nextDoctor,
+      departmentId: input.departmentId ?? existing.departmentId,
+      date: nextDate,
+      time: nextTime,
+      durationMinutes: nextDuration,
+      type: input.type && VALID_TYPES.includes(input.type) ? input.type : existing.type,
+      status: nextStatus,
+      notes: input.notes !== undefined ? input.notes.trim() : existing.notes,
+      updatedAt: new Date().toISOString().slice(0, 10),
+    };
+    appointments[idx] = updated;
+    writeJson('appointments', appointments);
+    logActivity(
+      actor,
+      'Appointments',
+      `Marked ${updated.status}`,
+      `${updated.id} on ${updated.date} ${updated.time}`,
+    );
+    return updated;
+  });
+}
