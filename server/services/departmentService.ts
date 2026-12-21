@@ -49,3 +49,54 @@ export async function createDepartment(
     throw new Error('Department code must contain letters or digits.');
   }
   const dept: Department = {
+    id: makeId('DEPT'),
+    name: input.name.trim(),
+    code,
+    headStaffId: input.headStaffId || null,
+    phone: (input.phone || '').trim(),
+    email: (input.email || '').trim(),
+    floor: (input.floor || 'Floor 1').trim(),
+    description: (input.description || '').trim(),
+    status: input.status === 'Inactive' ? 'Inactive' : 'Active',
+    createdAt: new Date().toISOString().slice(0, 10),
+  };
+
+  return withStorageLock(() => {
+    const list = readJson<Department[]>('departments', []);
+    list.push(dept);
+    writeJson('departments', list);
+    logActivity(actor, 'Departments', 'Created department', `${dept.name} (${dept.code})`);
+    return dept;
+  });
+}
+
+export async function updateDepartment(
+  id: string,
+  input: Partial<Department>,
+  actor: PublicUser,
+): Promise<Department> {
+  return withStorageLock(() => {
+    const list = readJson<Department[]>('departments', []);
+    const idx = list.findIndex((d) => d.id === id);
+    if (idx === -1) throw new Error('Department not found.');
+    const existing = list[idx];
+    const updated: Department = {
+      ...existing,
+      name: input.name !== undefined ? input.name.trim() : existing.name,
+      code:
+        input.code !== undefined
+          ? input.code.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4) || existing.code
+          : existing.code,
+      headStaffId: input.headStaffId !== undefined ? input.headStaffId : existing.headStaffId,
+      phone: input.phone !== undefined ? input.phone.trim() : existing.phone,
+      email: input.email !== undefined ? input.email.trim() : existing.email,
+      floor: input.floor !== undefined ? input.floor.trim() : existing.floor,
+      description: input.description !== undefined ? input.description.trim() : existing.description,
+      status: input.status === 'Inactive' ? 'Inactive' : input.status === 'Active' ? 'Active' : existing.status,
+    };
+    list[idx] = updated;
+    writeJson('departments', list);
+    logActivity(actor, 'Departments', 'Updated department', `${updated.name}`);
+    return updated;
+  });
+}
