@@ -181,3 +181,65 @@ export async function recordInvoicePayment(
   if (!Number.isFinite(amount) || amount <= 0) {
     throw new Error('Payment amount must be greater than zero.');
   }
+  const method = validMethods.includes(input.method) ? input.method : 'Card';
+
+  return withStorageLock(() => {
+    const invoices = readJson<Invoice[]>('invoices', []);
+    const idx = invoices.findIndex((i) => i.id === invoiceId);
+    if (idx === -1) throw new Error('Invoice not found.');
+    const inv = invoices[idx];
+
+    if (inv.status === 'Void') {
+      throw new Error('Cannot record payment on a void invoice.');
+    }
+    if (amount > inv.balanceDue + 0.01) {
+      throw new Error(
+        `Payment exceeds balance due (${inv.balanceDue.toFixed(2)}).`,
+      );
+    }
+
+    const payment: PaymentRecord = {
+      id: makeId('PAY'),
+      amount: Math.min(amount, inv.balanceDue),
+      method,
+      reference: (input.reference || makeId('SIM')).trim(),
+      paidAt: new Date().toISOString().slice(0, 10),
+      recordedBy: actor.name,
+    };
+
+    inv.payments.push(payment);
+    inv.paidAmount = round2(inv.payments.reduce((sum, p) => sum + p.amount, 0));
+    inv.balanceDue = Math.max(0, round2(inv.totalAmount - inv.paidAmount));
+    inv.status = inv.balanceDue <= 0.01 ? 'Paid' : inv.paidAmount > 0 ? 'Partial' : 'Unpaid';
+    inv.updatedAt = payment.paidAt;
+
+    invoices[idx] = inv;
+    writeJson('invoices', invoices);
+    logActivity(
+      actor,
+      'Billing',
+      'Recorded payment',
+      `${inv.id} · ${payment.amount.toFixed(2)} via ${payment.method}`,
+    );
+    return inv;
+  });
+}
+
+export async function voidInvoice(invoiceId: string, actor: PublicUser): Promise<Invoice> {
+  return withStorageLock(() => {
+    const invoices = readJson<Invoice[]>('invoices', []);
+    const idx = invoices.findIndex((i) => i.id === invoiceId);
+    if (idx === -1) throw new Error('Invoice not found.');
+    const inv = invoices[idx];
+    if (inv.paidAmount > 0) {
+      throw new Error('Cannot void an invoice that already has recorded payments.');
+    }
+    inv.status = 'Void';
+    inv.balanceDue = 0;
+    inv.updatedAt = new Date().toISOString().slice(0, 10);
+    invoices[idx] = inv;
+    writeJson('invoices', invoices);
+    logActivity(actor, 'Billing', 'Voided invoice', inv.id);
+    return inv;
+  });
+}
