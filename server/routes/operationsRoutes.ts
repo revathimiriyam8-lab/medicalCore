@@ -58,3 +58,63 @@ router.put(
       const patient = await updatePatient(req.params.id, req.body || {}, req.user!);
       res.json({ patient });
     } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Update failed.' });
+    }
+  },
+);
+
+// --- STAFF ---
+router.get('/staff', (req, res) => {
+  res.json({
+    staff: listStaff({
+      query: typeof req.query.q === 'string' ? req.query.q : undefined,
+      role: typeof req.query.role === 'string' ? req.query.role : undefined,
+      departmentId:
+        typeof req.query.departmentId === 'string' ? req.query.departmentId : undefined,
+      status: typeof req.query.status === 'string' ? req.query.status : undefined,
+    }),
+  });
+});
+
+router.post(
+  '/staff',
+  requireRole(['Administrator']),
+  async (req: AuthenticatedRequest, res) => {
+    try {
+      const member = await createStaff(req.body || {}, req.user!);
+      res.status(201).json({ staff: member });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Invalid staff data.' });
+    }
+  },
+);
+
+router.put(
+  '/staff/:id',
+  requireRole(['Administrator']),
+  async (req: AuthenticatedRequest, res) => {
+    try {
+      const member = await updateStaff(req.params.id, req.body || {}, req.user!);
+      res.json({ staff: member });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Update failed.' });
+    }
+  },
+);
+
+// --- DEPARTMENTS ---
+router.get('/departments', (_req, res) => {
+  res.json({ departments: listDepartmentsWithOverview() });
+});
+
+router.post(
+  '/departments',
+  requireRole(['Administrator']),
+  async (req: AuthenticatedRequest, res) => {
+    try {
+      const department = await createDepartment(req.body || {}, req.user!);
+      res.status(201).json({ department });
+    } catch (err) {
+      res
+        .status(400)
+        .json({ error: err instanceof Error ? err.message : 'Invalid department data.' });
