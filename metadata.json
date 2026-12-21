@@ -1,3 +1,6 @@
 {
   "name": "MediCore",
   "description": "Hospital administration and management simulator for educational use covering patients, appointments, departments, admissions, beds, staff, inventory, billing, and reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
