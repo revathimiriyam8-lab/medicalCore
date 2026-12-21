@@ -60,3 +60,65 @@ export function listAppointments(filters?: {
     .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))
     .map((a) => ({
       ...a,
+      patientName: patients.find((p) => p.id === a.patientId)?.name || 'Unknown Patient',
+      doctorName: staff.find((s) => s.id === a.doctorId)?.name || 'Unknown Doctor',
+      departmentName:
+        departments.find((d) => d.id === a.departmentId)?.name || 'Unknown Department',
+    }));
+}
+
+function checkAppointmentConflict(
+  existingList: Appointment[],
+  candidate: {
+    doctorId: string;
+    date: string;
+    time: string;
+    durationMinutes: number;
+    excludeId?: string;
+  },
+): Appointment | null {
+  const startA = timeToMinutes(candidate.time);
+  const endA = startA + candidate.durationMinutes;
+
+  for (const apt of existingList) {
+    if (apt.id === candidate.excludeId) continue;
+    if (apt.status === 'Cancelled') continue;
+    if (apt.doctorId !== candidate.doctorId) continue;
+    if (apt.date !== candidate.date) continue;
+
+    const startB = timeToMinutes(apt.time);
+    const endB = startB + (apt.durationMinutes || 30);
+    // Overlap check
+    if (startA < endB && startB < endA) {
+      return apt;
+    }
+  }
+  return null;
+}
+
+export async function createAppointment(
+  input: Partial<Appointment>,
+  actor: PublicUser,
+): Promise<Appointment> {
+  if (!input.patientId || !input.doctorId || !input.departmentId) {
+    throw new Error('Patient, doctor, and department are required.');
+  }
+  if (!input.date || !/^\d{4}-\d{2}-\d{2}$/.test(input.date)) {
+    throw new Error('Valid appointment date (YYYY-MM-DD) is required.');
+  }
+  if (!input.time || !/^\d{2}:\d{2}$/.test(input.time)) {
+    throw new Error('Valid appointment time (HH:MM) is required.');
+  }
+
+  return withStorageLock(() => {
+    const patients = readJson<Patient[]>('patients', []);
+    const staff = readJson<StaffMember[]>('staff', []);
+    const settings = readJson<HospitalSettings>('settings', {
+      hospitalName: 'MediCore',
+      address: '',
+      phone: '',
+      email: '',
+      timezone: 'UTC',
+      appointmentSlotMinutes: 30,
+      workdayStart: '08:00',
+      workdayEnd: '18:00',
