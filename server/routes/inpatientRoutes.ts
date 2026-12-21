@@ -60,3 +60,65 @@ router.put(
   },
 );
 
+// --- WARDS & BEDS ---
+router.get('/beds', (_req, res) => {
+  res.json(listWardsAndBeds());
+});
+
+router.post(
+  '/wards',
+  requireRole(['Administrator', 'Nurse']),
+  async (req: AuthenticatedRequest, res) => {
+    try {
+      const ward = await createWard(req.body || {}, req.user!);
+      res.status(201).json({ ward });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Ward creation failed.' });
+    }
+  },
+);
+
+router.post(
+  '/beds',
+  requireRole(['Administrator', 'Nurse']),
+  async (req: AuthenticatedRequest, res) => {
+    try {
+      const bed = await createBed(req.body || {}, req.user!);
+      res.status(201).json({ bed });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Bed creation failed.' });
+    }
+  },
+);
+
+router.put(
+  '/beds/:id',
+  requireRole(['Administrator', 'Nurse']),
+  async (req: AuthenticatedRequest, res) => {
+    try {
+      const bed = await updateBedStatus(req.params.id, req.body || {}, req.user!);
+      res.json({ bed });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Bed update failed.' });
+    }
+  },
+);
+
+// --- PHARMACY INVENTORY (STOCK-CONTROL SIMULATION ONLY) ---
+router.get('/inventory', (_req, res) => {
+  res.json(listInventory());
+});
+
+router.post(
+  '/inventory',
+  requireRole(['Administrator', 'Nurse']),
+  async (req: AuthenticatedRequest, res) => {
+    try {
+      const item = await createInventoryItem(req.body || {}, req.user!);
+      res.status(201).json({ item });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Item creation failed.' });
+    }
+  },
+);
+
