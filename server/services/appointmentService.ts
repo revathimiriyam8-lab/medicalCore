@@ -122,3 +122,65 @@ export async function createAppointment(
       appointmentSlotMinutes: 30,
       workdayStart: '08:00',
       workdayEnd: '18:00',
+      allowWeekendAppointments: false,
+      currencySymbol: '$',
+      taxRatePercent: 5,
+      invoicePrefix: 'INV-2026',
+      paymentTermsDays: 30,
+      simulatorNotice: '',
+    });
+
+    const patient = patients.find((p) => p.id === input.patientId && !p.archived);
+    if (!patient) throw new Error('Selected active patient was not found.');
+
+    const doctor = staff.find((s) => s.id === input.doctorId && s.role === 'Doctor');
+    if (!doctor) throw new Error('Selected doctor was not found.');
+
+    const durationMinutes =
+      Number(input.durationMinutes) >= 15 && Number(input.durationMinutes) <= 120
+        ? Number(input.durationMinutes)
+        : settings.appointmentSlotMinutes || 30;
+
+    // Validate working hours
+    const reqMin = timeToMinutes(input.time!);
+    const startMin = timeToMinutes(settings.workdayStart || '08:00');
+    const endMin = timeToMinutes(settings.workdayEnd || '18:00');
+    if (reqMin < startMin || reqMin + durationMinutes > endMin) {
+      throw new Error(
+        `Appointment must fall within operating hours (${settings.workdayStart}–${settings.workdayEnd}).`,
+      );
+    }
+
+    const appointments = readJson<Appointment[]>('appointments', []);
+    const conflict = checkAppointmentConflict(appointments, {
+      doctorId: input.doctorId!,
+      date: input.date!,
+      time: input.time!,
+      durationMinutes,
+    });
+    if (conflict) {
+      throw new Error(
+        `Time slot conflict: ${doctor.name} already has appointment ${conflict.id} at ${conflict.time} on ${conflict.date}.`,
+      );
+    }
+
+    const now = new Date().toISOString().slice(0, 10);
+    const created: Appointment = {
+      id: makeId('APT'),
+      patientId: input.patientId!,
+      doctorId: input.doctorId!,
+      departmentId: input.departmentId!,
+      date: input.date!,
+      time: input.time!,
+      durationMinutes,
+      type: input.type && VALID_TYPES.includes(input.type) ? input.type : 'Consultation',
+      status: 'Scheduled',
+      notes: (input.notes || '').trim(),
+      createdAt: now,
+      updatedAt: now,
+    };
+    appointments.push(created);
+    writeJson('appointments', appointments);
+    logActivity(
+      actor,
+      'Appointments',
