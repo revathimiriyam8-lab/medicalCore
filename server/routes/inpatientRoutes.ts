@@ -122,3 +122,66 @@ router.post(
   },
 );
 
+router.post(
+  '/inventory/:id/movement',
+  requireRole(['Administrator', 'Nurse']),
+  async (req: AuthenticatedRequest, res) => {
+    try {
+      const item = await recordStockMovement(req.params.id, req.body || {}, req.user!);
+      res.json({ item });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Stock movement failed.' });
+    }
+  },
+);
+
+// --- BILLING ---
+router.get(
+  '/invoices',
+  requireRole(['Administrator', 'Billing Staff', 'Receptionist']),
+  (req, res) => {
+    const status = typeof req.query.status === 'string' ? req.query.status : undefined;
+    res.json({ invoices: listInvoices(status) });
+  },
+);
+
+router.post(
+  '/invoices',
+  requireRole(['Administrator', 'Billing Staff']),
+  async (req: AuthenticatedRequest, res) => {
+    try {
+      const invoice = await createInvoice(req.body || {}, req.user!);
+      res.status(201).json({ invoice });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Invoice creation failed.' });
+    }
+  },
+);
+
+router.post(
+  '/invoices/:id/payments',
+  requireRole(['Administrator', 'Billing Staff']),
+  async (req: AuthenticatedRequest, res) => {
+    try {
+      const invoice = await recordInvoicePayment(req.params.id, req.body || {}, req.user!);
+      res.json({ invoice });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Payment failed.' });
+    }
+  },
+);
+
+router.post(
+  '/invoices/:id/void',
+  requireRole(['Administrator', 'Billing Staff']),
+  async (req: AuthenticatedRequest, res) => {
+    try {
+      const invoice = await voidInvoice(req.params.id, req.user!);
+      res.json({ invoice });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Void failed.' });
+    }
+  },
+);
+
+export default router;
