@@ -118,3 +118,64 @@ router.post(
       res
         .status(400)
         .json({ error: err instanceof Error ? err.message : 'Invalid department data.' });
+    }
+  },
+);
+
+router.put(
+  '/departments/:id',
+  requireRole(['Administrator']),
+  async (req: AuthenticatedRequest, res) => {
+    try {
+      const department = await updateDepartment(req.params.id, req.body || {}, req.user!);
+      res.json({ department });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Update failed.' });
+    }
+  },
+);
+
+// --- APPOINTMENTS ---
+router.get('/appointments', (req, res) => {
+  res.json({
+    appointments: listAppointments({
+      date: typeof req.query.date === 'string' ? req.query.date : undefined,
+      status: typeof req.query.status === 'string' ? req.query.status : undefined,
+      departmentId:
+        typeof req.query.departmentId === 'string' ? req.query.departmentId : undefined,
+      doctorId: typeof req.query.doctorId === 'string' ? req.query.doctorId : undefined,
+    }),
+  });
+});
+
+router.post(
+  '/appointments',
+  requireRole(['Administrator', 'Receptionist', 'Doctor']),
+  async (req: AuthenticatedRequest, res) => {
+    try {
+      const appointment = await createAppointment(req.body || {}, req.user!);
+      res.status(201).json({ appointment });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Scheduling failed.';
+      const status = msg.toLowerCase().includes('conflict') ? 409 : 400;
+      res.status(status).json({ error: msg });
+    }
+  },
+);
+
+router.put(
+  '/appointments/:id',
+  requireRole(['Administrator', 'Receptionist', 'Doctor']),
+  async (req: AuthenticatedRequest, res) => {
+    try {
+      const appointment = await updateAppointment(req.params.id, req.body || {}, req.user!);
+      res.json({ appointment });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Update failed.';
+      const status = msg.toLowerCase().includes('conflict') ? 409 : 400;
+      res.status(status).json({ error: msg });
+    }
+  },
+);
+
+export default router;
