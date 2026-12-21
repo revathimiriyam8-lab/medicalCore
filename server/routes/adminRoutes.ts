@@ -40,3 +40,46 @@ router.get(
     if (format === 'csv') {
       const { filename, content } = buildReportCsv(dataset);
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      res.send(content);
+      return;
+    }
+
+    const report = buildAnalyticsReport();
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="medicore-report.json"');
+    res.send(JSON.stringify(report, null, 2));
+  },
+);
+
+// --- SETTINGS ---
+router.get('/settings', (_req, res) => {
+  res.json({ settings: getSettings() });
+});
+
+router.put(
+  '/settings',
+  requireRole(['Administrator']),
+  async (req: AuthenticatedRequest, res) => {
+    try {
+      const settings = await updateSettings(req.body || {}, req.user!);
+      res.json({ settings });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Update failed.' });
+    }
+  },
+);
+
+// --- USER & ROLE MANAGEMENT ---
+router.get('/users', requireRole(['Administrator']), (_req, res) => {
+  res.json({ users: listUsers() });
+});
+
+router.put(
+  '/users/:id',
+  requireRole(['Administrator']),
+  async (req: AuthenticatedRequest, res) => {
+    try {
+      const user = await updateUserRoleOrStatus(
+        req.params.id,
+        req.body || {},
