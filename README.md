@@ -55,3 +55,60 @@ Open `http://localhost:3000` (or set `PORT=3006` if port `3000` is in use).
 ```bash
 npm run build
 NODE_ENV=production npm start
+```
+
+### Type Checking
+
+```bash
+npm run lint
+```
+
+## Project Structure
+
+```text
+medicore/
+├── server.ts                  # Express entry point & Vite/static middleware
+├── package.json
+├── tsconfig.json
+├── vite.config.ts
+├── index.html
+├── shared/
+│   └── types.ts               # Shared TypeScript domain interfaces
+├── server/
+│   ├── config.ts              # Constants, file paths, and role-module matrix
+│   ├── middleware/
+│   │   └── auth.ts            # Session verification, CSRF origin check, RBAC
+│   ├── routes/                # Modular API routers (auth, operations, inpatient, admin)
+│   └── services/              # Atomic JSON storage & domain services + seedData
+├── src/
+│   ├── App.tsx
+│   ├── main.tsx
+│   ├── index.css
+│   ├── lib/api.ts             # Frontend API client
+│   ├── assets/images/         # Local UI imagery
+│   └── components/
+│       ├── LandingPage.tsx
+│       ├── AuthScreen.tsx
+│       ├── WorkspaceShell.tsx
+│       ├── ui/Primitives.tsx
+│       └── modules/           # 11 operational module views
+└── data/                      # Auto-seeded runtime JSON data files
+```
+
+## User Roles & Fictional Demonstration Accounts
+
+Passwords are stored as salted `scrypt` hashes in `data/users.json` (configurable via `MEDICORE_DEMO_PASSWORD` before first boot; defaults to `MediCoreSim!2026`, also shown on the Login screen autofill list):
+
+- **Administrator** (`admin@medicore.sim`) — Manages hospital operations, settings, backups, and user roles.
+- **Receptionist** (`reception@medicore.sim`) — Manages patient registration, appointments, admissions, beds, and billing.
+- **Doctor** (`doctor@medicore.sim`) — Views assigned administrative patient, appointment, admission, bed, and inventory records.
+- **Nurse** (`nurse@medicore.sim`) — Views assigned ward, bed, admission, appointment, and inventory information.
+- **Billing Staff** (`billing@medicore.sim`) — Manages invoices, payments, admissions billing, and financial reports.
+
+## Important Note
+
+MediCore is an educational hospital administration simulator using 100% fictional demonstration data. It is not a clinical decision-support system, does not provide medical diagnoses or treatment recommendations, and is not designed for production healthcare records. Do not enter real patient information.
+
+## Project Goal
+
+To demonstrate hospital workflow management, administrative automation, appointment scheduling, bed and ward tracking, pharmacy inventory control, billing, and operational reporting in a full-stack TypeScript, React, and Express application.
