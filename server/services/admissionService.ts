@@ -67,3 +67,72 @@ export async function createAdmission(
       ? input.admissionDate
       : today;
 
+  if (!input.expectedDischargeDate || !/^\d{4}-\d{2}-\d{2}$/.test(input.expectedDischargeDate)) {
+    throw new Error('Valid expected discharge date (YYYY-MM-DD) is required.');
+  }
+  if (input.expectedDischargeDate < admissionDate) {
+    throw new Error('Expected discharge date cannot precede admission date.');
+  }
+
+  return withStorageLock(() => {
+    const patients = readJson<Patient[]>('patients', []);
+    const patient = patients.find((p) => p.id === input.patientId && !p.archived);
+    if (!patient) throw new Error('Active patient record not found.');
+
+    const admissions = readJson<Admission[]>('admissions', []);
+    const alreadyAdmitted = admissions.find(
+      (a) => a.patientId === input.patientId && a.status !== 'Discharged',
+    );
+    if (alreadyAdmitted) {
+      throw new Error(
+        `${patient.name} already has an active admission (${alreadyAdmitted.id}). Discharge first.`,
+      );
+    }
+
+    const beds = readJson<Bed[]>('beds', []);
+    const bedIdx = beds.findIndex((b) => b.id === input.bedId);
+    if (bedIdx === -1) throw new Error('Selected bed was not found.');
+    const bed = beds[bedIdx];
+
+    if (bed.status !== 'Available' || bed.currentAdmissionId) {
+      throw new Error(
+        `Bed ${bed.label} cannot be assigned because it is currently ${bed.status}.`,
+      );
+    }
+
+    const admission: Admission = {
+      id: makeId('ADM'),
+      patientId: input.patientId,
+      departmentId: input.departmentId,
+      wardId: bed.wardId,
+      bedId: bed.id,
+      admittingDoctorId: input.admittingDoctorId || null,
+      admissionDate,
+      expectedDischargeDate: input.expectedDischargeDate,
+      dischargeDate: null,
+      status: 'Admitted',
+      reason: (input.reason || 'Administrative Stay (Simulated)').trim(),
+      notes: (input.notes || '').trim(),
+      createdAt: today,
+      updatedAt: today,
+    };
+
+    // Atomically mark bed occupied and record admission
+    bed.status = 'Occupied';
+    bed.currentAdmissionId = admission.id;
+    bed.notes = `Assigned to ${patient.id}`;
+    beds[bedIdx] = bed;
+
+    admissions.unshift(admission);
+    writeJson('beds', beds);
+    writeJson('admissions', admissions);
+
+    logActivity(
+      actor,
+      'Admissions',
+      'Admitted patient',
+      `${admission.id} · ${patient.name} assigned to bed ${bed.label}`,
+    );
+    return admission;
+  });
+}
