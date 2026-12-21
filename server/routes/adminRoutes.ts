@@ -83,3 +83,46 @@ router.put(
       const user = await updateUserRoleOrStatus(
         req.params.id,
         req.body || {},
+        req.user!.id,
+      );
+      logActivity(
+        req.user!,
+        'Settings',
+        'Updated user access',
+        `${user.email} · ${user.role} (${user.status})`,
+      );
+      res.json({ user });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'User update failed.' });
+    }
+  },
+);
+
+// --- BACKUP & RESTORE ---
+router.get('/backup', requireRole(['Administrator']), (_req, res) => {
+  const snapshot = exportAllDataSnapshot();
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="medicore-backup.json"');
+  res.send(JSON.stringify(snapshot, null, 2));
+});
+
+router.post(
+  '/restore',
+  requireRole(['Administrator']),
+  async (req: AuthenticatedRequest, res) => {
+    try {
+      const result = await withStorageLock(() => restoreDataSnapshot(req.body));
+      logActivity(
+        req.user!,
+        'Settings',
+        'Restored data backup',
+        `Restored collections: ${result.restoredKeys.join(', ')}`,
+      );
+      res.json(result);
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Restore failed.' });
+    }
+  },
+);
+
+export default router;
