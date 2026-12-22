@@ -112,3 +112,60 @@ export function buildAnalyticsReport() {
 
   // Department activity
   const departmentActivity = departments.map((d) => ({
+    department: d.name,
+    code: d.code,
+    appointments: appointments.filter((a) => a.departmentId === d.id).length,
+    admissions: admissions.filter((a) => a.departmentId === d.id).length,
+  }));
+
+  // Billing summary
+  const validInvoices = invoices.filter((i) => i.status !== 'Void');
+  const billingSummary = {
+    totalInvoiced: Math.round(
+      validInvoices.reduce((s, i) => s + i.totalAmount, 0) * 100,
+    ) / 100,
+    totalCollected: Math.round(
+      validInvoices.reduce((s, i) => s + i.paidAmount, 0) * 100,
+    ) / 100,
+    totalOutstanding: Math.round(
+      validInvoices.reduce((s, i) => s + i.balanceDue, 0) * 100,
+    ) / 100,
+    invoiceCount: validInvoices.length,
+    paidCount: validInvoices.filter((i) => i.status === 'Paid').length,
+    partialCount: validInvoices.filter((i) => i.status === 'Partial').length,
+    unpaidCount: validInvoices.filter((i) => i.status === 'Unpaid').length,
+  };
+
+  // Inventory status
+  const inventoryStatus = {
+    skuCount: inventoryData.items.length,
+    totalValue: Math.round(
+      inventoryData.items.reduce((s, i) => s + i.quantity * i.unitCost, 0) * 100,
+    ) / 100,
+    lowStockCount: inventoryData.alerts.lowStockCount,
+    expiringSoonCount: inventoryData.alerts.expiringSoonCount,
+    expiredCount: inventoryData.alerts.expiredCount,
+  };
+
+  return {
+    generatedAt: new Date().toISOString(),
+    registrationTrends,
+    appointmentStats,
+    bedUtilization,
+    departmentActivity,
+    billingSummary,
+    inventoryStatus,
+  };
+}
+
+export function buildReportCsv(dataset: string): { filename: string; content: string } {
+  if (dataset === 'patients') {
+    const rows = readJson<Patient[]>('patients', []);
+    const header = ['ID', 'Name', 'DOB', 'Gender', 'Phone', 'Email', 'Registered', 'Archived'];
+    const lines = [
+      header.join(','),
+      ...rows.map((p) =>
+        [p.id, p.name, p.dateOfBirth, p.gender, p.phone, p.email, p.registrationDate, p.archived]
+          .map(csvEscape)
+          .join(','),
+      ),
