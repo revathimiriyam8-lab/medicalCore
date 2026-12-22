@@ -40,3 +40,45 @@ export async function updateSettings(
       phone: input.phone !== undefined ? input.phone.trim() : current.phone,
       email: input.email !== undefined ? input.email.trim() : current.email,
       timezone: input.timezone !== undefined ? input.timezone.trim() : current.timezone,
+      appointmentSlotMinutes: Math.max(
+        15,
+        Math.min(120, Number(input.appointmentSlotMinutes) || current.appointmentSlotMinutes),
+      ),
+      workdayStart:
+        input.workdayStart && /^\d{2}:\d{2}$/.test(input.workdayStart)
+          ? input.workdayStart
+          : current.workdayStart,
+      workdayEnd:
+        input.workdayEnd && /^\d{2}:\d{2}$/.test(input.workdayEnd)
+          ? input.workdayEnd
+          : current.workdayEnd,
+      allowWeekendAppointments:
+        typeof input.allowWeekendAppointments === 'boolean'
+          ? input.allowWeekendAppointments
+          : current.allowWeekendAppointments,
+      currencySymbol:
+        input.currencySymbol !== undefined
+          ? input.currencySymbol.trim().slice(0, 4) || '$'
+          : current.currencySymbol,
+      taxRatePercent: Math.max(
+        0,
+        Math.min(30, input.taxRatePercent !== undefined ? Number(input.taxRatePercent) : current.taxRatePercent),
+      ),
+      invoicePrefix:
+        input.invoicePrefix !== undefined
+          ? input.invoicePrefix.trim().replace(/[^A-Za-z0-9-]/g, '').slice(0, 12) || 'INV'
+          : current.invoicePrefix,
+      paymentTermsDays: Math.max(
+        0,
+        Math.min(120, Number(input.paymentTermsDays) || current.paymentTermsDays),
+      ),
+      simulatorNotice:
+        input.simulatorNotice !== undefined
+          ? input.simulatorNotice.trim()
+          : current.simulatorNotice,
+    };
+    writeJson('settings', updated);
+    logActivity(actor, 'Settings', 'Updated settings', updated.hospitalName);
+    return updated;
+  });
+}
