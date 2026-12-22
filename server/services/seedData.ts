@@ -864,3 +864,112 @@ export function ensureSeedData(): void {
       {
         id: 'ACT-2',
         timestamp: new Date(Date.now() - 1000 * 60 * 64).toISOString(),
+        userName: 'Elena Rostova',
+        userRole: 'Nurse',
+        module: 'Inventory',
+        action: 'Recorded stock out',
+        detail: '18 bags of Normal Saline Bag 500ml (Sim Stock)',
+      },
+      {
+        id: 'ACT-3',
+        timestamp: new Date(Date.now() - 1000 * 60 * 140).toISOString(),
+        userName: 'Nadia Haddad',
+        userRole: 'Billing Staff',
+        module: 'Billing',
+        action: 'Created invoice',
+        detail: 'INV-2026-104 ($115.50) for Sofia Conti',
+      },
+      {
+        id: 'ACT-4',
+        timestamp: new Date(Date.now() - 1000 * 60 * 320).toISOString(),
+        userName: 'David Morales',
+        userRole: 'Administrator',
+        module: 'Beds',
+        action: 'Updated bed status',
+        detail: 'BED-C3 flagged for scheduled Maintenance',
+      },
+    ];
+    writeJson('activities', activities);
+  }
+
+  if (!dataFileExists('settings')) {
+    const settings: HospitalSettings = {
+      hospitalName: 'MediCore General (Simulation Campus)',
+      address: '100 Harborview Way, Brookhaven — Fictional Training Facility',
+      phone: '555-0100',
+      email: 'admin@medicore.sim',
+      timezone: 'UTC',
+      appointmentSlotMinutes: 30,
+      workdayStart: '08:00',
+      workdayEnd: '18:00',
+      allowWeekendAppointments: false,
+      currencySymbol: '$',
+      taxRatePercent: 5,
+      invoicePrefix: 'INV-2026',
+      paymentTermsDays: 30,
+      simulatorNotice:
+        'Educational Hospital Administration Simulator — Fictional data only. Not for clinical care, diagnosis, or real patient records.',
+    };
+    writeJson('settings', settings);
+  }
+
+  if (!dataFileExists('users')) {
+    const accounts: Array<Omit<StoredUser, 'passwordHash' | 'passwordSalt'>> = [
+      {
+        id: 'USR-ADMIN',
+        name: 'David Morales',
+        email: 'admin@medicore.sim',
+        role: 'Administrator',
+        departmentId: 'DEPT-ADM',
+        status: 'Active',
+        createdAt: dateOffset(-180),
+      },
+      {
+        id: 'USR-REC',
+        name: 'Maya Chen',
+        email: 'reception@medicore.sim',
+        role: 'Receptionist',
+        departmentId: 'DEPT-ADM',
+        status: 'Active',
+        createdAt: dateOffset(-150),
+      },
+      {
+        id: 'USR-DOC',
+        name: 'Dr. Amara Okafor',
+        email: 'doctor@medicore.sim',
+        role: 'Doctor',
+        departmentId: 'DEPT-GEN',
+        status: 'Active',
+        createdAt: dateOffset(-140),
+      },
+      {
+        id: 'USR-NUR',
+        name: 'Elena Rostova',
+        email: 'nurse@medicore.sim',
+        role: 'Nurse',
+        departmentId: 'DEPT-GEN',
+        status: 'Active',
+        createdAt: dateOffset(-120),
+      },
+      {
+        id: 'USR-BIL',
+        name: 'Nadia Haddad',
+        email: 'billing@medicore.sim',
+        role: 'Billing Staff',
+        departmentId: 'DEPT-ADM',
+        status: 'Active',
+        createdAt: dateOffset(-90),
+      },
+    ];
+
+    const seededUsers: StoredUser[] = accounts.map((acc) => {
+      const { passwordHash, passwordSalt } = hashPasswordSync(DEMO_PASSWORD);
+      return { ...acc, passwordHash, passwordSalt };
+    });
+    writeJson('users', seededUsers);
+  }
+
+  if (!dataFileExists('sessions')) {
+    writeJson('sessions', []);
+  }
+}
