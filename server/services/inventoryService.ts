@@ -60,3 +60,65 @@ export function listInventory(): {
   return {
     items: enriched.sort((a, b) => a.name.localeCompare(b.name)),
     transactions: enrichedTxns,
+    alerts: {
+      lowStockCount: enriched.filter((i) => i.isLowStock).length,
+      expiringSoonCount: enriched.filter((i) => i.expiryFlag === 'Expiring Soon').length,
+      expiredCount: enriched.filter((i) => i.expiryFlag === 'Expired').length,
+    },
+  };
+}
+
+export async function createInventoryItem(
+  input: Partial<InventoryItem>,
+  actor: PublicUser,
+): Promise<InventoryItem> {
+  if (!input.name || input.name.trim().length < 2) {
+    throw new Error('Product name is required.');
+  }
+  const quantity = Number(input.quantity);
+  const reorderLevel = Number(input.reorderLevel);
+  const unitCost = Number(input.unitCost ?? 0);
+  if (!Number.isFinite(quantity) || quantity < 0) {
+    throw new Error('Quantity must be a non-negative number.');
+  }
+  if (!Number.isFinite(reorderLevel) || reorderLevel < 0) {
+    throw new Error('Reorder level must be a non-negative number.');
+  }
+  if (!input.expiryDate || !/^\d{4}-\d{2}-\d{2}$/.test(input.expiryDate)) {
+    throw new Error('Expiry date must be in YYYY-MM-DD format.');
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  const item: InventoryItem = {
+    id: makeId('INV'),
+    name: input.name.trim(),
+    category:
+      input.category && VALID_CATEGORIES.includes(input.category)
+        ? input.category
+        : 'Consumables',
+    quantity: Math.floor(quantity),
+    unit: (input.unit || 'units').trim(),
+    batchRef: (input.batchRef || makeId('BCH')).trim().toUpperCase(),
+    expiryDate: input.expiryDate,
+    reorderLevel: Math.floor(reorderLevel),
+    unitCost: Math.max(0, Math.round(unitCost * 100) / 100),
+    updatedAt: today,
+  };
+
+  return withStorageLock(() => {
+    const items = readJson<InventoryItem[]>('inventory', []);
+    items.push(item);
+    writeJson('inventory', items);
+
+    if (item.quantity > 0) {
+      const txns = readJson<StockTransaction[]>('stockTransactions', []);
+      txns.unshift({
+        id: makeId('TXN'),
+        itemId: item.id,
+        type: 'IN',
+        quantity: item.quantity,
+        reason: 'Initial stock registration',
+        recordedBy: actor.name,
+        recordedAt: today,
+      });
+      writeJson('stockTransactions', txns);
