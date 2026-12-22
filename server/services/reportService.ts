@@ -169,3 +169,60 @@ export function buildReportCsv(dataset: string): { filename: string; content: st
           .map(csvEscape)
           .join(','),
       ),
+    ];
+    return { filename: 'medicore-patients.csv', content: lines.join('\n') };
+  }
+
+  if (dataset === 'appointments') {
+    const rows = readJson<Appointment[]>('appointments', []);
+    const header = ['ID', 'PatientID', 'DoctorID', 'DepartmentID', 'Date', 'Time', 'Type', 'Status'];
+    const lines = [
+      header.join(','),
+      ...rows.map((a) =>
+        [a.id, a.patientId, a.doctorId, a.departmentId, a.date, a.time, a.type, a.status]
+          .map(csvEscape)
+          .join(','),
+      ),
+    ];
+    return { filename: 'medicore-appointments.csv', content: lines.join('\n') };
+  }
+
+  if (dataset === 'inventory') {
+    const rows = readJson<InventoryItem[]>('inventory', []);
+    const header = ['ID', 'Name', 'Category', 'Quantity', 'Unit', 'BatchRef', 'ExpiryDate', 'ReorderLevel', 'UnitCost'];
+    const lines = [
+      header.join(','),
+      ...rows.map((i) =>
+        [i.id, i.name, i.category, i.quantity, i.unit, i.batchRef, i.expiryDate, i.reorderLevel, i.unitCost]
+          .map(csvEscape)
+          .join(','),
+      ),
+    ];
+    return { filename: 'medicore-inventory.csv', content: lines.join('\n') };
+  }
+
+  if (dataset === 'billing') {
+    const rows = readJson<Invoice[]>('invoices', []);
+    const header = ['InvoiceID', 'PatientID', 'ServiceRef', 'IssuedDate', 'DueDate', 'Total', 'Paid', 'BalanceDue', 'Status'];
+    const lines = [
+      header.join(','),
+      ...rows.map((inv) =>
+        [inv.id, inv.patientId, inv.serviceRef, inv.issuedDate, inv.dueDate, inv.totalAmount, inv.paidAmount, inv.balanceDue, inv.status]
+          .map(csvEscape)
+          .join(','),
+      ),
+    ];
+    return { filename: 'medicore-billing.csv', content: lines.join('\n') };
+  }
+
+  // Default: department summary CSV
+  const report = buildAnalyticsReport();
+  const header = ['Department', 'Code', 'Appointments', 'Admissions'];
+  const lines = [
+    header.join(','),
+    ...report.departmentActivity.map((d) =>
+      [d.department, d.code, d.appointments, d.admissions].map(csvEscape).join(','),
+    ),
+  ];
+  return { filename: 'medicore-summary.csv', content: lines.join('\n') };
+}
