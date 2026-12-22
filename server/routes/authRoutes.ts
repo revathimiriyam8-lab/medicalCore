@@ -42,3 +42,47 @@ function clearSessionCookie(req: Request, res: Response): void {
   const cookieAttrs = [`${SESSION_COOKIE_NAME}=`, 'Path=/', 'HttpOnly', 'Max-Age=0'];
   if (isSecure) {
     cookieAttrs.push('SameSite=None', 'Secure', 'Partitioned');
+  } else {
+    cookieAttrs.push('SameSite=Strict');
+  }
+  res.setHeader('Set-Cookie', cookieAttrs.join('; '));
+}
+
+router.get('/demo-accounts', (_req, res) => {
+  res.json({
+    accounts: getDemoAccountHints(),
+    // Clearly labeled educational simulator credential for the 5 fictional roles
+    simulatorPassword: getSimulatorDemoPassword(),
+  });
+});
+
+router.get('/me', (req, res) => {
+  const { token } = extractSessionToken(req);
+  if (!token) {
+    res.status(401).json({ error: 'Not signed in.' });
+    return;
+  }
+  const user = getUserBySessionToken(token);
+  if (!user) {
+    res.status(401).json({ error: 'Session expired.' });
+    return;
+  }
+  res.json({
+    user,
+    allowedModules: ROLE_MODULE_ACCESS[user.role],
+  });
+});
+
+router.post('/login', async (req, res) => {
+  try {
+    const email = typeof req.body?.email === 'string' ? req.body.email : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    if (!email || !password) {
+      res.status(400).json({ error: 'Email and password are required.' });
+      return;
+    }
+    const result = await authenticateUser(email, password);
+    if (!result) {
+      res.status(401).json({ error: 'Invalid email or password.' });
+      return;
+    }
