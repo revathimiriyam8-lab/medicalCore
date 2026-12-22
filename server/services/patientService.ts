@@ -107,3 +107,58 @@ export async function createPatient(
   });
 }
 
+export async function updatePatient(
+  patientId: string,
+  input: Partial<Patient>,
+  actor: PublicUser,
+): Promise<Patient> {
+  return withStorageLock(() => {
+    const patients = readJson<Patient[]>('patients', []);
+    const idx = patients.findIndex((p) => p.id === patientId);
+    if (idx === -1) {
+      throw new Error('Patient record not found.');
+    }
+    const existing = patients[idx];
+    const merged: Partial<Patient> = {
+      ...existing,
+      name: input.name !== undefined ? input.name : existing.name,
+      dateOfBirth: input.dateOfBirth !== undefined ? input.dateOfBirth : existing.dateOfBirth,
+      gender: input.gender !== undefined ? input.gender : existing.gender,
+      phone: input.phone !== undefined ? input.phone : existing.phone,
+      email: input.email !== undefined ? input.email : existing.email,
+      address: input.address !== undefined ? input.address : existing.address,
+      emergencyContactName:
+        input.emergencyContactName !== undefined
+          ? input.emergencyContactName
+          : existing.emergencyContactName,
+      emergencyContactPhone:
+        input.emergencyContactPhone !== undefined
+          ? input.emergencyContactPhone
+          : existing.emergencyContactPhone,
+      notes: input.notes !== undefined ? input.notes : existing.notes,
+      archived: typeof input.archived === 'boolean' ? input.archived : existing.archived,
+    };
+    validatePatientInput(merged);
+
+    const updated: Patient = {
+      ...(merged as Patient),
+      id: existing.id,
+      registrationDate: existing.registrationDate,
+      createdAt: existing.createdAt,
+      updatedAt: new Date().toISOString().slice(0, 10),
+    };
+    patients[idx] = updated;
+    writeJson('patients', patients);
+    logActivity(
+      actor,
+      'Patients',
+      input.archived !== undefined && input.archived !== existing.archived
+        ? input.archived
+          ? 'Archived patient'
+          : 'Restored patient'
+        : 'Updated patient',
+      `${updated.id} · ${updated.name}`,
+    );
+    return updated;
+  });
+}
