@@ -122,3 +122,66 @@ export async function createInventoryItem(
         recordedAt: today,
       });
       writeJson('stockTransactions', txns);
+    }
+
+    logActivity(
+      actor,
+      'Inventory',
+      'Added stock item',
+      `${item.name} (${item.quantity} ${item.unit})`,
+    );
+    return item;
+  });
+}
+
+export async function recordStockMovement(
+  itemId: string,
+  input: { type: 'IN' | 'OUT'; quantity: number; reason?: string },
+  actor: PublicUser,
+): Promise<InventoryItem> {
+  if (input.type !== 'IN' && input.type !== 'OUT') {
+    throw new Error('Movement type must be IN or OUT.');
+  }
+  const qty = Math.floor(Number(input.quantity));
+  if (!Number.isFinite(qty) || qty <= 0) {
+    throw new Error('Quantity must be a positive whole number.');
+  }
+
+  return withStorageLock(() => {
+    const items = readJson<InventoryItem[]>('inventory', []);
+    const idx = items.findIndex((i) => i.id === itemId);
+    if (idx === -1) throw new Error('Inventory item not found.');
+    const item = items[idx];
+
+    if (input.type === 'OUT' && qty > item.quantity) {
+      throw new Error(
+        `Insufficient stock. Only ${item.quantity} ${item.unit} available for ${item.name}.`,
+      );
+    }
+
+    item.quantity = input.type === 'IN' ? item.quantity + qty : item.quantity - qty;
+    item.updatedAt = new Date().toISOString().slice(0, 10);
+    items[idx] = item;
+    writeJson('inventory', items);
+
+    const txns = readJson<StockTransaction[]>('stockTransactions', []);
+    txns.unshift({
+      id: makeId('TXN'),
+      itemId: item.id,
+      type: input.type,
+      quantity: qty,
+      reason: (input.reason || (input.type === 'IN' ? 'Stock replenishment' : 'Department transfer')).trim(),
+      recordedBy: actor.name,
+      recordedAt: new Date().toISOString().slice(0, 10),
+    });
+    writeJson('stockTransactions', txns.slice(0, 200));
+
+    logActivity(
+      actor,
+      'Inventory',
+      input.type === 'IN' ? 'Stock in' : 'Stock out',
+      `${qty} ${item.unit} · ${item.name}`,
+    );
+    return item;
+  });
+}
