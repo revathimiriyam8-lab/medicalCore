@@ -179,3 +179,94 @@ export function LandingPage({
             <div>
               <p className="text-2xl font-bold text-[#222A2A] font-mono tabular-nums">11</p>
               <p className="text-xs text-[#596363] mt-1">Integrated administrative modules</p>
+            </div>
+            <div>
+              <p className="text-2xl font-bold text-[#0F766E] font-mono tabular-nums">5</p>
+              <p className="text-xs text-[#596363] mt-1">Role-restricted staff accounts</p>
+            </div>
+            <div>
+              <p className="text-2xl font-bold text-[#222A2A] font-mono tabular-nums">100%</p>
+              <p className="text-xs text-[#596363] mt-1">Fictional simulation records</p>
+            </div>
+            <div>
+              <p className="text-2xl font-bold text-[#C26B27] font-mono tabular-nums">JSON</p>
+              <p className="text-xs text-[#596363] mt-1">Local atomic file persistence</p>
+            </div>
+          </div>
+        </section>
+
+        {/* Core Modules Section */}
+        <section id="modules" className="bg-white border-y border-[#E5E3DC] py-20">
+          <div className="max-w-6xl mx-auto px-6">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold text-[#0F766E] mb-2">Core Modules</p>
+              <h2 className="text-3xl font-bold tracking-tight text-[#222A2A]">
+                Built around realistic administrative handoffs.
+              </h2>
+              <p className="text-sm text-[#596363] mt-3 leading-relaxed">
+                Every workflow enforces server-side rules—preventing overlapping appointments,
+                occupied bed assignments, negative stock movements, and client-tampered invoice
+                totals.
+              </p>
+            </div>
+
+            <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-10">
+              {MODULES.map((m) => (
+                <div key={m.num} className="pt-5 border-t border-[#E5E3DC]">
+                  <p className="font-mono text-xs text-[#C26B27] font-medium mb-2">{m.num}.</p>
+                  <h3 className="text-base font-semibold text-[#222A2A]">{m.title}</h3>
+                  <p className="text-sm text-[#596363] mt-2 leading-relaxed">{m.detail}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Editorial Visual Walkthrough */}
+        <section id="workflows" className="max-w-6xl mx-auto px-6 py-20">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <article className="space-y-4">
+              <div className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E5E3DC] bg-[#F3F1EC]">
+                <SafeImage
+                  src={IMAGES.desk}
+                  alt="Modern healthcare administration office desk"
+                  className="w-full h-full object-cover"
+                  fallbackTitle="Front-Desk Operations"
+                />
+              </div>
+              <div>
+                <h3 className="text-base font-semibold text-[#222A2A]">Front-Desk & Intake</h3>
+                <p className="text-sm text-[#596363] mt-1.5 leading-relaxed">
+                  Register patients, confirm daily appointments, and print clean administrative
+                  statements without clutter.
+                </p>
+              </div>
+            </article>
+
+            <article className="space-y-4">
+              <div className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E5E3DC] bg-[#F3F1EC]">
+                <SafeImage
+                  src={IMAGES.ward}
+                  alt="Sunlit hospital recovery ward interior with teal accent blanket"
+                  className="w-full h-full object-cover"
+                  fallbackTitle="Ward & Bed Control"
+                />
+              </div>
+              <div>
+                <h3 className="text-base font-semibold text-[#222A2A]">Ward & Bed Control</h3>
+                <p className="text-sm text-[#596363] mt-1.5 leading-relaxed">
+                  Visualize Available, Occupied, and Maintenance beds per ward and link every
+                  admission atomically to a free bed.
+                </p>
+              </div>
+            </article>
+
+            <article className="space-y-4">
+              <div className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E5E3DC] bg-[#F3F1EC]">
+                <SafeImage
+                  src={IMAGES.pharmacy}
+                  alt="Orderly hospital pharmacy stock-control storeroom"
+                  className="w-full h-full object-cover"
+                  fallbackTitle="Inventory Logistics"
+                />
+              </div>
