@@ -173,3 +173,91 @@ export function Modal({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#182020]/50 p-4 no-print"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        className={`w-full ${maxWidth} bg-white border border-[#E5E3DC] rounded-xl max-h-[90vh] flex flex-col overflow-hidden`}
+      >
+        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-[#E5E3DC]">
+          <div>
+            <h3 className="text-lg font-semibold text-[#222A2A]">{title}</h3>
+            {subtitle && (
+              <p className="text-xs text-[#596363] mt-0.5">{subtitle}</p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-lg text-[#596363] hover:text-[#222A2A] hover:bg-[#F3F1EC] cursor-pointer"
+            aria-label="Close modal"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        <div className="px-6 py-5 overflow-y-auto">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+export function EmptyState({
+  title,
+  description,
+  action,
+}: {
+  title: string;
+  description: string;
+  action?: React.ReactNode;
+}) {
+  return (
+    <div className="py-14 px-6 text-center">
+      <p className="text-sm font-semibold text-[#222A2A]">{title}</p>
+      <p className="text-xs text-[#596363] mt-1.5 max-w-sm mx-auto leading-relaxed">
+        {description}
+      </p>
+      {action && <div className="mt-4">{action}</div>}
+    </div>
+  );
+}
+
+export function SafeImage({
+  src,
+  alt,
+  className = '',
+  fallbackTitle,
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+  fallbackTitle?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return (
+      <div
+        className={`flex items-center justify-center bg-[#EEF6F5] border border-[#E5E3DC] text-[#0F766E] p-6 text-center ${className}`}
+      >
+        <span className="text-sm font-medium">{fallbackTitle || alt}</span>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+      className={className}
+    />
+  );
+}
