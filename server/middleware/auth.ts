@@ -47,3 +47,52 @@ function isSafeOriginOrHeader(req: Request): boolean {
       return false;
     }
   }
+  return false;
+}
+
+export function requireAuth(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction,
+): void {
+  const { token, viaCookie } = extractSessionToken(req);
+  if (!token) {
+    res.status(401).json({ error: 'Authentication required. Please sign in.' });
+    return;
+  }
+
+  // Enforce CSRF protection on cookie-authenticated mutations
+  if (
+    viaCookie &&
+    ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method.toUpperCase()) &&
+    !isSafeOriginOrHeader(req)
+  ) {
+    res.status(403).json({ error: 'Request origin check failed.' });
+    return;
+  }
+
+  const user = getUserBySessionToken(token);
+  if (!user) {
+    res.status(401).json({ error: 'Session expired or invalid. Please sign in again.' });
+    return;
+  }
+  req.user = user;
+  req.sessionToken = token;
+  next();
+}
+
+export function requireRole(allowed: UserRole[]) {
+  return (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
+    if (!req.user) {
+      res.status(401).json({ error: 'Authentication required.' });
+      return;
+    }
+    if (!allowed.includes(req.user.role)) {
+      res.status(403).json({
+        error: `Access denied. This action requires one of: ${allowed.join(', ')}.`,
+      });
+      return;
+    }
+    next();
+  };
+}
