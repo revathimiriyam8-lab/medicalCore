@@ -46,3 +46,52 @@ export const ROLE_MODULE_ACCESS: Record<UserRole, AppModule[]> = {
     'admissions',
     'beds',
     'billing',
+  ],
+  Doctor: [
+    'dashboard',
+    'patients',
+    'staff',
+    'departments',
+    'appointments',
+    'admissions',
+    'beds',
+    'inventory',
+  ],
+  Nurse: [
+    'dashboard',
+    'patients',
+    'staff',
+    'departments',
+    'appointments',
+    'admissions',
+    'beds',
+    'inventory',
+  ],
+  'Billing Staff': [
+    'dashboard',
+    'patients',
+    'departments',
+    'admissions',
+    'billing',
+    'reports',
+  ],
+};
+
+export const DATA_FILES = {
+  users: 'users.json',
+  sessions: 'sessions.json',
+  patients: 'patients.json',
+  departments: 'departments.json',
+  staff: 'staff.json',
+  appointments: 'appointments.json',
+  wards: 'wards.json',
+  beds: 'beds.json',
+  admissions: 'admissions.json',
+  inventory: 'inventory.json',
+  stockTransactions: 'stock_transactions.json',
+  invoices: 'invoices.json',
+  activities: 'activities.json',
+  settings: 'settings.json',
+} as const;
+
+export type DataFileKey = keyof typeof DATA_FILES;
