@@ -86,3 +86,47 @@ router.post('/login', async (req, res) => {
       res.status(401).json({ error: 'Invalid email or password.' });
       return;
     }
+    setSessionCookie(req, res, result.token);
+    res.json({
+      user: result.user,
+      token: result.token,
+      expiresAt: result.expiresAt,
+      allowedModules: ROLE_MODULE_ACCESS[result.user.role],
+    });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Unable to sign in.';
+    res.status(500).json({ error: msg });
+  }
+});
+
+router.post('/register', async (req, res) => {
+  try {
+    const name = typeof req.body?.name === 'string' ? req.body.name : '';
+    const email = typeof req.body?.email === 'string' ? req.body.email : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const role = (typeof req.body?.role === 'string'
+      ? req.body.role
+      : 'Receptionist') as UserRole;
+    const result = await registerUser({ name, email, password, role });
+    setSessionCookie(req, res, result.token);
+    res.status(201).json({
+      user: result.user,
+      token: result.token,
+      expiresAt: result.expiresAt,
+      allowedModules: ROLE_MODULE_ACCESS[result.user.role],
+    });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Registration failed.';
+    res.status(400).json({ error: msg });
+  }
+});
+
+router.post('/logout', requireAuth, async (req: AuthenticatedRequest, res) => {
+  if (req.sessionToken) {
+    await revokeSessionToken(req.sessionToken);
+  }
+  clearSessionCookie(req, res);
+  res.json({ ok: true });
+});
+
+export default router;
