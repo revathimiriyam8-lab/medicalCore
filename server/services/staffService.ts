@@ -78,3 +78,44 @@ export async function createStaff(
   };
 
   return withStorageLock(() => {
+    const list = readJson<StaffMember[]>('staff', []);
+    list.push(member);
+    writeJson('staff', list);
+    logActivity(actor, 'Staff', 'Added staff member', `${member.id} · ${member.name} (${member.role})`);
+    return member;
+  });
+}
+
+export async function updateStaff(
+  id: string,
+  input: Partial<StaffMember>,
+  actor: PublicUser,
+): Promise<StaffMember> {
+  return withStorageLock(() => {
+    const list = readJson<StaffMember[]>('staff', []);
+    const idx = list.findIndex((s) => s.id === id);
+    if (idx === -1) throw new Error('Staff member not found.');
+    const existing = list[idx];
+    const updated: StaffMember = {
+      ...existing,
+      name: input.name !== undefined ? input.name.trim() : existing.name,
+      role: input.role && VALID_ROLES.includes(input.role) ? input.role : existing.role,
+      departmentId: input.departmentId ?? existing.departmentId,
+      qualifications:
+        input.qualifications !== undefined ? input.qualifications.trim() : existing.qualifications,
+      specialization:
+        input.specialization !== undefined ? input.specialization.trim() : existing.specialization,
+      phone: input.phone !== undefined ? input.phone.trim() : existing.phone,
+      email: input.email !== undefined ? input.email.trim() : existing.email,
+      schedule: input.schedule !== undefined ? input.schedule.trim() : existing.schedule,
+      employmentStatus:
+        input.employmentStatus && VALID_STATUSES.includes(input.employmentStatus)
+          ? input.employmentStatus
+          : existing.employmentStatus,
+    };
+    list[idx] = updated;
+    writeJson('staff', list);
+    logActivity(actor, 'Staff', 'Updated staff profile', `${updated.id} · ${updated.name}`);
+    return updated;
+  });
+}
