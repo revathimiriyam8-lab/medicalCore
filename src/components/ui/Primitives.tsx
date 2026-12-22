@@ -85,3 +85,91 @@ export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
 export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return <select {...props} className={`${inputBase} ${props.className || ''}`} />;
 }
+
+export function Textarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea {...props} className={`${inputBase} ${props.className || ''}`} />;
+}
+
+export function StatusText({
+  label,
+  tone = 'neutral',
+}: {
+  label: string;
+  tone?: 'teal' | 'orange' | 'red' | 'neutral' | 'charcoal';
+}) {
+  const styles = {
+    teal: 'text-[#0F766E]',
+    orange: 'text-[#A6581D]',
+    red: 'text-[#B43B3B]',
+    charcoal: 'text-[#222A2A]',
+    neutral: 'text-[#596363]',
+  };
+  return (
+    <span className={`text-xs font-semibold whitespace-nowrap ${styles[tone]}`}>
+      {label}
+    </span>
+  );
+}
+
+export function NoticeBanner({
+  type,
+  message,
+  onDismiss,
+}: {
+  type: 'error' | 'success' | 'info';
+  message: string;
+  onDismiss?: () => void;
+}) {
+  const styles = {
+    error: 'bg-[#FCF1F1] border-[#EBCACA] text-[#8F2A2A]',
+    success: 'bg-[#EEF6F5] border-[#C5E0DC] text-[#0F5D57]',
+    info: 'bg-[#FBF3EB] border-[#EDD8C2] text-[#8A4A18]',
+  };
+  return (
+    <div
+      role="status"
+      className={`flex items-start gap-2.5 border rounded-lg px-3.5 py-2.5 text-sm ${styles[type]}`}
+    >
+      {type === 'error' ? (
+        <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+      ) : (
+        <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+      )}
+      <span className="flex-1 leading-snug">{message}</span>
+      {onDismiss && (
+        <button
+          type="button"
+          onClick={onDismiss}
+          className="opacity-70 hover:opacity-100 cursor-pointer shrink-0"
+          aria-label="Dismiss message"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function Modal({
+  open,
+  title,
+  subtitle,
+  onClose,
+  maxWidth = 'max-w-xl',
+  children,
+}: {
+  open: boolean;
+  title: string;
+  subtitle?: string;
+  onClose: () => void;
+  maxWidth?: string;
+  children: React.ReactNode;
+}) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
