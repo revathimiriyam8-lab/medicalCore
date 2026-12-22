@@ -55,3 +55,60 @@ export function buildDashboardSummary(): DashboardSummary {
       code: d.code,
       staffCount: staff.filter((s) => s.departmentId === d.id).length,
       todayAppointments: todayAppointmentsList.filter(
+        (a) => a.departmentId === d.id && a.status !== 'Cancelled',
+      ).length,
+      activeAdmissions: admissions.filter(
+        (a) => a.departmentId === d.id && a.status !== 'Discharged',
+      ).length,
+    })),
+    recentActivities: listRecentActivities(8),
+    todaySchedule: todayAppointmentsList.map((a) => ({
+      ...a,
+      patientName: patients.find((p) => p.id === a.patientId)?.name || 'Unknown',
+      doctorName: staff.find((s) => s.id === a.doctorId)?.name || 'Unknown',
+      departmentName: departments.find((d) => d.id === a.departmentId)?.name || 'Unknown',
+    })),
+  };
+}
+
+export function buildAnalyticsReport() {
+  const patients = readJson<Patient[]>('patients', []);
+  const appointments = readJson<Appointment[]>('appointments', []);
+  const beds = readJson<Bed[]>('beds', []);
+  const departments = readJson<Department[]>('departments', []);
+  const admissions = readJson<Admission[]>('admissions', []);
+  const invoices = readJson<Invoice[]>('invoices', []);
+  const inventoryData = listInventory();
+
+  // Registration trend grouped by YYYY-MM
+  const regMap = new Map<string, number>();
+  for (const p of patients) {
+    const month = p.registrationDate.slice(0, 7);
+    regMap.set(month, (regMap.get(month) || 0) + 1);
+  }
+  const registrationTrends = Array.from(regMap.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([month, count]) => ({ month, count }));
+
+  // Appointment status breakdown
+  const appointmentStats = (
+    ['Scheduled', 'Confirmed', 'Completed', 'Cancelled'] as const
+  ).map((status) => ({
+    status,
+    count: appointments.filter((a) => a.status === status).length,
+  }));
+
+  // Bed utilization
+  const totalBeds = beds.length || 1;
+  const bedUtilization = {
+    total: beds.length,
+    available: beds.filter((b) => b.status === 'Available').length,
+    occupied: beds.filter((b) => b.status === 'Occupied').length,
+    maintenance: beds.filter((b) => b.status === 'Maintenance').length,
+    occupancyRatePercent: Math.round(
+      (beds.filter((b) => b.status === 'Occupied').length / totalBeds) * 100,
+    ),
+  };
+
+  // Department activity
+  const departmentActivity = departments.map((d) => ({
