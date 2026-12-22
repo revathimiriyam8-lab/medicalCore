@@ -52,3 +52,58 @@ export function getPatientDetail(patientId: string): {
     (i) => i.patientId === patientId,
   );
   return { patient, appointments, admissions, invoices };
+}
+
+function validatePatientInput(input: Partial<Patient>): void {
+  if (!input.name || input.name.trim().length < 2) {
+    throw new Error('Patient name is required (at least 2 characters).');
+  }
+  if (!input.dateOfBirth || !/^\d{4}-\d{2}-\d{2}$/.test(input.dateOfBirth)) {
+    throw new Error('Date of birth must be in YYYY-MM-DD format.');
+  }
+  if (!input.phone || input.phone.trim().length < 5) {
+    throw new Error('Contact phone number is required.');
+  }
+  if (input.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email.trim())) {
+    throw new Error('Contact email format is invalid.');
+  }
+  if (input.gender && !VALID_GENDERS.includes(input.gender)) {
+    throw new Error('Invalid gender selection.');
+  }
+}
+
+export async function createPatient(
+  input: Partial<Patient>,
+  actor: PublicUser,
+): Promise<Patient> {
+  validatePatientInput(input);
+  const today = new Date().toISOString().slice(0, 10);
+  const patient: Patient = {
+    id: makeId('PAT'),
+    name: input.name!.trim(),
+    dateOfBirth: input.dateOfBirth!,
+    gender: input.gender && VALID_GENDERS.includes(input.gender) ? input.gender : 'Prefer not to say',
+    phone: input.phone!.trim(),
+    email: (input.email || '').trim(),
+    address: (input.address || '').trim(),
+    emergencyContactName: (input.emergencyContactName || '').trim(),
+    emergencyContactPhone: (input.emergencyContactPhone || '').trim(),
+    registrationDate:
+      input.registrationDate && /^\d{4}-\d{2}-\d{2}$/.test(input.registrationDate)
+        ? input.registrationDate
+        : today,
+    archived: false,
+    notes: (input.notes || '').trim(),
+    createdAt: today,
+    updatedAt: today,
+  };
+
+  return withStorageLock(() => {
+    const patients = readJson<Patient[]>('patients', []);
+    patients.unshift(patient);
+    writeJson('patients', patients);
+    logActivity(actor, 'Patients', 'Registered patient', `${patient.id} · ${patient.name}`);
+    return patient;
+  });
+}
+
