@@ -150,3 +150,79 @@ export async function registerUser(input: {
     role,
     departmentId: input.departmentId || null,
     status: 'Active',
+    createdAt: new Date().toISOString().slice(0, 10),
+    passwordHash,
+    passwordSalt,
+  };
+
+  const token = crypto.randomBytes(32).toString('hex');
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + SESSION_TTL_MS).toISOString();
+
+  await withStorageLock(() => {
+    const latestUsers = readJson<StoredUser[]>('users', []);
+    latestUsers.push(newUser);
+    writeJson('users', latestUsers);
+
+    const sessions = readJson<SessionRecord[]>('sessions', []);
+    const active = sessions.filter((s) => new Date(s.expiresAt).getTime() > now.getTime());
+    active.push({
+      tokenHash: hashToken(token),
+      userId: newUser.id,
+      createdAt: now.toISOString(),
+      expiresAt,
+    });
+    writeJson('sessions', active);
+  });
+
+  return { user: toPublicUser(newUser), token, expiresAt };
+}
+
+export function getUserBySessionToken(token: string): PublicUser | null {
+  if (!token) return null;
+  const tokenHash = hashToken(token);
+  const sessions = readJson<SessionRecord[]>('sessions', []);
+  const now = Date.now();
+  const match = sessions.find(
+    (s) => s.tokenHash === tokenHash && new Date(s.expiresAt).getTime() > now,
+  );
+  if (!match) return null;
+  const users = readJson<StoredUser[]>('users', []);
+  const user = users.find((u) => u.id === match.userId);
+  if (!user || user.status !== 'Active') return null;
+  return toPublicUser(user);
+}
+
+export async function revokeSessionToken(token: string): Promise<void> {
+  if (!token) return;
+  const tokenHash = hashToken(token);
+  await withStorageLock(() => {
+    const sessions = readJson<SessionRecord[]>('sessions', []);
+    const next = sessions.filter((s) => s.tokenHash !== tokenHash);
+    writeJson('sessions', next);
+  });
+}
+
+export async function updateUserRoleOrStatus(
+  userId: string,
+  updates: { role?: UserRole; status?: 'Active' | 'Inactive'; departmentId?: string | null },
+  actorId: string,
+): Promise<PublicUser> {
+  return withStorageLock(() => {
+    const users = readJson<StoredUser[]>('users', []);
+    const idx = users.findIndex((u) => u.id === userId);
+    if (idx === -1) {
+      throw new Error('User account not found.');
+    }
+    const target = users[idx];
+    if (target.id === actorId && updates.status === 'Inactive') {
+      throw new Error('You cannot deactivate your own active account.');
+    }
+    if (updates.role) target.role = updates.role;
+    if (updates.status) target.status = updates.status;
+    if (updates.departmentId !== undefined) target.departmentId = updates.departmentId;
+    users[idx] = target;
+    writeJson('users', users);
+    return toPublicUser(target);
+  });
+}
