@@ -323,3 +323,111 @@ export function ensureSeedData(): void {
         updatedAt: dateOffset(-4),
       },
       {
+        id: 'PAT-2406',
+        name: 'Daniel Mensah',
+        dateOfBirth: '1981-06-14',
+        gender: 'Male',
+        phone: '555-3601',
+        email: 'd.mensah@example.sim',
+        address: '59 Oakridge Drive, Brookhaven',
+        emergencyContactName: 'Grace Mensah',
+        emergencyContactPhone: '555-3602',
+        registrationDate: dateOffset(-16),
+        archived: false,
+        notes: 'Fictional record — billing coordinator contact verified.',
+        createdAt: dateOffset(-16),
+        updatedAt: dateOffset(-1),
+      },
+      {
+        id: 'PAT-2407',
+        name: 'Hannah Lindqvist',
+        dateOfBirth: '1990-12-03',
+        gender: 'Female',
+        phone: '555-3701',
+        email: 'h.lindqvist@example.sim',
+        address: '101 Juniper Road, Westside',
+        emergencyContactName: 'Erik Lindqvist',
+        emergencyContactPhone: '555-3702',
+        registrationDate: dateOffset(-9),
+        archived: false,
+        notes: 'Fictional record — routine administrative review scheduled.',
+        createdAt: dateOffset(-9),
+        updatedAt: dateOffset(0),
+      },
+      {
+        id: 'PAT-2408',
+        name: 'Robert Takahashi',
+        dateOfBirth: '1957-08-27',
+        gender: 'Male',
+        phone: '555-3801',
+        email: 'r.takahashi@example.sim',
+        address: '890 Pinecrest Ave, Northgate',
+        emergencyContactName: 'Yuki Takahashi',
+        emergencyContactPhone: '555-3802',
+        registrationDate: dateOffset(-75),
+        archived: true,
+        notes: 'Fictional record — archived after completing administrative demo cycle.',
+        createdAt: dateOffset(-75),
+        updatedAt: dateOffset(-14),
+      },
+    ];
+    writeJson('patients', patients);
+  }
+
+  if (!dataFileExists('wards')) {
+    const wards: Ward[] = [
+      {
+        id: 'WRD-A',
+        name: 'East Wing General',
+        departmentId: 'DEPT-GEN',
+        floor: 'Floor 2',
+        capacity: 6,
+        description: 'General observation and short-stay administrative ward.',
+      },
+      {
+        id: 'WRD-B',
+        name: 'Cardiology Suites',
+        departmentId: 'DEPT-CAR',
+        floor: 'Floor 3',
+        capacity: 4,
+        description: 'Quiet semi-private and private rooms for cardiac service simulation.',
+      },
+      {
+        id: 'WRD-C',
+        name: 'Mobility Recovery',
+        departmentId: 'DEPT-ORT',
+        floor: 'Floor 3',
+        capacity: 4,
+        description: 'Ground-clearance rooms equipped for orthopedic recovery logistics.',
+      },
+    ];
+    writeJson('wards', wards);
+  }
+
+  if (!dataFileExists('beds')) {
+    const beds: Bed[] = [
+      { id: 'BED-A1', wardId: 'WRD-A', label: 'A-101', bedType: 'General', status: 'Occupied', currentAdmissionId: 'ADM-5001', notes: 'Assigned to PAT-2402' },
+      { id: 'BED-A2', wardId: 'WRD-A', label: 'A-102', bedType: 'General', status: 'Available', currentAdmissionId: null, notes: 'Turned over and ready' },
+      { id: 'BED-A3', wardId: 'WRD-A', label: 'A-103', bedType: 'Semi-Private', status: 'Available', currentAdmissionId: null, notes: 'Window unit' },
+      { id: 'BED-A4', wardId: 'WRD-A', label: 'A-104', bedType: 'Semi-Private', status: 'Maintenance', currentAdmissionId: null, notes: 'Scheduled lighting inspection' },
+      { id: 'BED-A5', wardId: 'WRD-A', label: 'A-105', bedType: 'General', status: 'Available', currentAdmissionId: null, notes: '' },
+      { id: 'BED-A6', wardId: 'WRD-A', label: 'A-106', bedType: 'Observation', status: 'Occupied', currentAdmissionId: 'ADM-5003', notes: 'Short-stay sim' },
+      { id: 'BED-B1', wardId: 'WRD-B', label: 'B-201', bedType: 'Private', status: 'Occupied', currentAdmissionId: 'ADM-5002', notes: 'Private suite' },
+      { id: 'BED-B2', wardId: 'WRD-B', label: 'B-202', bedType: 'Private', status: 'Available', currentAdmissionId: null, notes: '' },
+      { id: 'BED-B3', wardId: 'WRD-B', label: 'B-203', bedType: 'Semi-Private', status: 'Available', currentAdmissionId: null, notes: '' },
+      { id: 'BED-B4', wardId: 'WRD-B', label: 'B-204', bedType: 'Observation', status: 'Available', currentAdmissionId: null, notes: '' },
+      { id: 'BED-C1', wardId: 'WRD-C', label: 'C-301', bedType: 'Semi-Private', status: 'Available', currentAdmissionId: null, notes: '' },
+      { id: 'BED-C2', wardId: 'WRD-C', label: 'C-302', bedType: 'Private', status: 'Available', currentAdmissionId: null, notes: '' },
+      { id: 'BED-C3', wardId: 'WRD-C', label: 'C-303', bedType: 'General', status: 'Maintenance', currentAdmissionId: null, notes: 'Frame calibration' },
+      { id: 'BED-C4', wardId: 'WRD-C', label: 'C-304', bedType: 'General', status: 'Available', currentAdmissionId: null, notes: '' },
+    ];
+    writeJson('beds', beds);
+  }
+
+  if (!dataFileExists('admissions')) {
+    const admissions: Admission[] = [
+      {
+        id: 'ADM-5001',
+        patientId: 'PAT-2402',
+        departmentId: 'DEPT-GEN',
+        wardId: 'WRD-A',
