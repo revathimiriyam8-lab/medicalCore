@@ -75,3 +75,81 @@ export function exportAllDataSnapshot(): Record<string, unknown> {
     'admissions',
     'inventory',
     'stockTransactions',
+    'invoices',
+    'activities',
+    'settings',
+  ];
+  for (const key of keysToExport) {
+    collections[key] = readJson(key, []);
+  }
+  return snapshot;
+}
+
+export function restoreDataSnapshot(payload: unknown): { restoredKeys: string[] } {
+  if (!payload || typeof payload !== 'object') {
+    throw new Error('Invalid backup payload.');
+  }
+  const record = payload as { collections?: Record<string, unknown> };
+  const collections = record.collections;
+  if (!collections || typeof collections !== 'object') {
+    throw new Error('Backup file is missing a collections object.');
+  }
+
+  const allowedArrayKeys: DataFileKey[] = [
+    'patients',
+    'departments',
+    'staff',
+    'appointments',
+    'wards',
+    'beds',
+    'admissions',
+    'inventory',
+    'stockTransactions',
+    'invoices',
+    'activities',
+  ];
+
+  const restoredKeys: string[] = [];
+  for (const key of allowedArrayKeys) {
+    if (key in collections) {
+      const value = collections[key];
+      if (!Array.isArray(value)) {
+        throw new Error(`Backup collection "${key}" must be an array.`);
+      }
+      writeJson(key, value);
+      restoredKeys.push(key);
+    }
+  }
+
+  if ('settings' in collections) {
+    const value = collections.settings;
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      throw new Error('Backup collection "settings" must be an object.');
+    }
+    writeJson('settings', value);
+    restoredKeys.push('settings');
+  }
+
+  if (restoredKeys.length === 0) {
+    throw new Error('No recognized MediCore collections found in backup.');
+  }
+
+  return { restoredKeys };
+}
+
+export function makeId(prefix: string): string {
+  const rand = Math.floor(1000 + Math.random() * 9000);
+  const ts = Date.now().toString(36).slice(-4).toUpperCase();
+  return `${prefix}-${ts}${rand}`;
+}
+
+// Neutralize CSV formula injection so exported spreadsheets stay safe
+export function csvEscape(value: unknown): string {
+  const str = String(value ?? '');
+  const trimmed = str.replace(/\r?\n/g, ' ');
+  const neutralized = /^[=+\-@\t\r]/.test(trimmed) ? `'${trimmed}` : trimmed;
+  if (/[",]/.test(neutralized)) {
+    return `"${neutralized.replace(/"/g, '""')}"`;
+  }
+  return neutralized;
+}
