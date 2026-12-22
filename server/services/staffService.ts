@@ -38,3 +38,43 @@ export function listStaff(filters?: {
         s.name.toLowerCase().includes(q) ||
         s.id.toLowerCase().includes(q) ||
         s.specialization.toLowerCase().includes(q) ||
+        s.qualifications.toLowerCase().includes(q),
+    );
+  }
+  return staff;
+}
+
+export async function createStaff(
+  input: Partial<StaffMember>,
+  actor: PublicUser,
+): Promise<StaffMember> {
+  if (!input.name || input.name.trim().length < 2) {
+    throw new Error('Staff name is required.');
+  }
+  if (!input.role || !VALID_ROLES.includes(input.role)) {
+    throw new Error('Valid staff role is required.');
+  }
+  if (!input.departmentId) {
+    throw new Error('Department assignment is required.');
+  }
+  const member: StaffMember = {
+    id: makeId('STF'),
+    name: input.name.trim(),
+    role: input.role,
+    departmentId: input.departmentId,
+    qualifications: (input.qualifications || '').trim(),
+    specialization: (input.specialization || '').trim(),
+    phone: (input.phone || '').trim(),
+    email: (input.email || '').trim(),
+    schedule: (input.schedule || 'Mon–Fri · 09:00–17:00').trim(),
+    employmentStatus:
+      input.employmentStatus && VALID_STATUSES.includes(input.employmentStatus)
+        ? input.employmentStatus
+        : 'Active',
+    joinedDate:
+      input.joinedDate && /^\d{4}-\d{2}-\d{2}$/.test(input.joinedDate)
+        ? input.joinedDate
+        : new Date().toISOString().slice(0, 10),
+  };
+
+  return withStorageLock(() => {
