@@ -648,3 +648,111 @@ export function ensureSeedData(): void {
         expiryDate: dateOffset(19),
         reorderLevel: 25,
         unitCost: 6.5,
+        updatedAt: dateOffset(-3),
+      },
+      {
+        id: 'INV-104',
+        name: 'Nitrile Exam Gloves (Box 100)',
+        category: 'Consumables',
+        quantity: 112,
+        unit: 'boxes',
+        batchRef: 'BCH-GL-2026C',
+        expiryDate: dateOffset(510),
+        reorderLevel: 40,
+        unitCost: 8.75,
+        updatedAt: dateOffset(-1),
+      },
+      {
+        id: 'INV-105',
+        name: 'Acetaminophen Unit Pack (Demo Inventory)',
+        category: 'Analgesic Stock',
+        quantity: 14,
+        unit: 'cartons',
+        batchRef: 'BCH-AN-2026E',
+        expiryDate: dateOffset(24),
+        reorderLevel: 30,
+        unitCost: 11.0,
+        updatedAt: dateOffset(-2),
+      },
+      {
+        id: 'INV-106',
+        name: 'Surgical Tape Rolls (1 in)',
+        category: 'Bandages & Dressings',
+        quantity: 185,
+        unit: 'rolls',
+        batchRef: 'BCH-TP-2026F',
+        expiryDate: dateOffset(400),
+        reorderLevel: 60,
+        unitCost: 2.1,
+        updatedAt: dateOffset(-4),
+      },
+      {
+        id: 'INV-107',
+        name: 'Cold-Chain Storage Pouches (Sim)',
+        category: 'Cold-Chain Stock',
+        quantity: 48,
+        unit: 'units',
+        batchRef: 'BCH-CC-2025X',
+        expiryDate: dateOffset(-5),
+        reorderLevel: 20,
+        unitCost: 9.4,
+        updatedAt: dateOffset(-6),
+      },
+    ];
+    writeJson('inventory', inventory);
+  }
+
+  if (!dataFileExists('stockTransactions')) {
+    const transactions: StockTransaction[] = [
+      {
+        id: 'TXN-9001',
+        itemId: 'INV-101',
+        type: 'IN',
+        quantity: 100,
+        reason: 'Monthly central supply restock (sim)',
+        recordedBy: 'David Morales',
+        recordedAt: dateOffset(-7),
+      },
+      {
+        id: 'TXN-9002',
+        itemId: 'INV-102',
+        type: 'OUT',
+        quantity: 18,
+        reason: 'Transferred to East Wing General storage',
+        recordedBy: 'Elena Rostova',
+        recordedAt: dateOffset(-1),
+      },
+      {
+        id: 'TXN-9003',
+        itemId: 'INV-104',
+        type: 'OUT',
+        quantity: 12,
+        reason: 'Front desk & ward replenishment',
+        recordedBy: 'Samuel Boateng',
+        recordedAt: dateOffset(-2),
+      },
+    ];
+    writeJson('stockTransactions', transactions);
+  }
+
+  if (!dataFileExists('invoices')) {
+    const invoices: Invoice[] = [
+      {
+        id: 'INV-2026-101',
+        patientId: 'PAT-2401',
+        serviceRef: 'ADM-5004 · Mobility Stay',
+        issuedDate: dateOffset(-14),
+        dueDate: dateOffset(16),
+        items: [
+          { id: 'LI-1', description: 'Semi-private ward accommodation (4 nights)', quantity: 4, unitPrice: 220, lineTotal: 880 },
+          { id: 'LI-2', description: 'Administrative intake & discharge processing', quantity: 1, unitPrice: 95, lineTotal: 95 },
+        ],
+        subtotal: 975,
+        discountAmount: 50,
+        taxRate: 5,
+        taxAmount: 46.25,
+        totalAmount: 971.25,
+        paidAmount: 971.25,
+        balanceDue: 0,
+        status: 'Paid',
+        notes: 'Demo invoice — settled via simulated bank transfer.',
