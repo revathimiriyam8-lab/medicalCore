@@ -182,3 +182,96 @@ export function AuthScreen({
                     required
                   />
                 </Field>
+                <Field label="Role" required>
+                  <Select
+                    value={role}
+                    onChange={(e) => setRole(e.target.value as UserRole)}
+                  >
+                    <option value="Receptionist">Receptionist</option>
+                    <option value="Doctor">Doctor</option>
+                    <option value="Nurse">Nurse</option>
+                    <option value="Billing Staff">Billing Staff</option>
+                  </Select>
+                </Field>
+              </div>
+            )}
+
+            <Field label="Email Address" required>
+              <Input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@medicore.sim"
+                autoComplete="email"
+                required
+              />
+            </Field>
+
+            <Field
+              label="Password"
+              required
+              hint={mode === 'register' ? 'Minimum 8 characters.' : undefined}
+            >
+              <Input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter password"
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                required
+              />
+            </Field>
+
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              className="w-full"
+              disabled={submitting}
+            >
+              {submitting
+                ? 'Please wait...'
+                : mode === 'login'
+                  ? 'Sign In'
+                  : 'Create Account'}
+            </Button>
+          </form>
+
+          {demoAccounts.length > 0 && (
+            <div className="mt-8 pt-6 border-t border-[#E5E3DC]">
+              <div className="flex items-baseline justify-between gap-2 mb-3">
+                <h2 className="text-xs font-semibold text-[#222A2A]">
+                  Fictional Demonstration Accounts
+                </h2>
+                <span className="text-[11px] font-mono text-[#596363]">
+                  Select to autofill credentials
+                </span>
+              </div>
+              <div className="divide-y divide-[#E5E3DC] border border-[#E5E3DC] rounded-xl bg-white overflow-hidden">
+                {demoAccounts.map((acc) => (
+                  <button
+                    key={acc.email}
+                    type="button"
+                    onClick={() => fillDemoAccount(acc)}
+                    className="w-full px-4 py-2.5 text-left flex items-center justify-between gap-4 hover:bg-[#F3F1EC] transition-colors cursor-pointer"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-[#222A2A]">
+                        {acc.role}
+                        <span className="font-normal text-[#596363] ml-2">· {acc.name}</span>
+                      </p>
+                      <p className="text-[11px] font-mono text-[#596363] truncate">{acc.email}</p>
+                    </div>
+                    <span className="text-[11px] font-semibold text-[#0F766E] whitespace-nowrap shrink-0">
+                      Fill
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}
