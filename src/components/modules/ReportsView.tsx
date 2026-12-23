@@ -191,3 +191,100 @@ export function ReportsView() {
                     <span className="font-medium text-[#222A2A]">{row.status}</span>
                     <span className="font-mono tabular-nums text-[#596363]">{row.count}</span>
                   </div>
+                  <div className="h-2.5 w-full rounded-full bg-[#F3F1EC] overflow-hidden">
+                    <div
+                      style={{ width: `${(row.count / maxAppt) * 100}%` }}
+                      className={`h-full rounded-full ${barColor}`}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+      </div>
+
+      {/* Department Activity + Inventory Summary */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <Card className="lg:col-span-8 p-5">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h3 className="text-sm font-semibold text-[#222A2A]">Department Activity</h3>
+              <p className="text-xs text-[#596363] mt-0.5">
+                Appointments (teal) vs. admissions (muted orange)
+              </p>
+            </div>
+          </div>
+          <div className="mt-6 space-y-4">
+            {report.departmentActivity.map((d) => (
+              <div key={d.code} className="space-y-1.5">
+                <div className="flex justify-between text-xs">
+                  <span className="font-medium text-[#222A2A]">
+                    {d.department}{' '}
+                    <span className="font-mono text-[#596363]">({d.code})</span>
+                  </span>
+                  <span className="font-mono tabular-nums text-[#596363]">
+                    {d.appointments} appts · {d.admissions} adm
+                  </span>
+                </div>
+                <div className="space-y-1">
+                  <div className="h-2 rounded-full bg-[#F3F1EC] overflow-hidden">
+                    <div
+                      style={{ width: `${(d.appointments / maxDept) * 100}%` }}
+                      className="h-full bg-[#0F766E] rounded-full"
+                    />
+                  </div>
+                  <div className="h-2 rounded-full bg-[#F3F1EC] overflow-hidden">
+                    <div
+                      style={{ width: `${(d.admissions / maxDept) * 100}%` }}
+                      className="h-full bg-[#C26B27] rounded-full"
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+
+        <Card className="lg:col-span-4 p-5 space-y-4">
+          <h3 className="text-sm font-semibold text-[#222A2A]">Inventory Status</h3>
+          <div className="divide-y divide-[#E5E3DC] text-xs">
+            <div className="py-2.5 flex justify-between">
+              <span className="text-[#596363]">Tracked SKUs</span>
+              <span className="font-mono tabular-nums font-semibold">
+                {report.inventoryStatus.skuCount}
+              </span>
+            </div>
+            <div className="py-2.5 flex justify-between">
+              <span className="text-[#596363]">Estimated Stock Value</span>
+              <span className="font-mono tabular-nums font-semibold">
+                ${report.inventoryStatus.totalValue.toFixed(2)}
+              </span>
+            </div>
+            <div className="py-2.5 flex justify-between">
+              <span className="text-[#596363]">Low-Stock Items</span>
+              <span className="font-mono tabular-nums font-semibold text-[#A6581D]">
+                {report.inventoryStatus.lowStockCount}
+              </span>
+            </div>
+            <div className="py-2.5 flex justify-between">
+              <span className="text-[#596363]">Expiring ≤ 30d</span>
+              <span className="font-mono tabular-nums font-semibold text-[#A6581D]">
+                {report.inventoryStatus.expiringSoonCount}
+              </span>
+            </div>
+            <div className="py-2.5 flex justify-between">
+              <span className="text-[#596363]">Expired Batches</span>
+              <span className="font-mono tabular-nums font-semibold text-[#B43B3B]">
+                {report.inventoryStatus.expiredCount}
+              </span>
+            </div>
+          </div>
+          <p className="text-[11px] text-[#596363] pt-2">
+            Generated {new Date(report.generatedAt).toLocaleString()}
+          </p>
+        </Card>
+      </div>
+    </div>
+  );
+}
