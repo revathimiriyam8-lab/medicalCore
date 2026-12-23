@@ -96,3 +96,102 @@ export function PatientsView({ role }: { role: UserRole }) {
       if (editingId) {
         await apiRequest(`/api/patients/${editingId}`, {
           method: 'PUT',
+          body: JSON.stringify(form),
+        });
+        setNotice({ type: 'success', message: 'Patient record updated.' });
+      } else {
+        await apiRequest('/api/patients', {
+          method: 'POST',
+          body: JSON.stringify(form),
+        });
+        setNotice({ type: 'success', message: 'New fictional patient registered.' });
+      }
+      setModalOpen(false);
+      loadPatients();
+    } catch (err) {
+      setNotice({ type: 'error', message: err instanceof Error ? err.message : 'Save failed.' });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function toggleArchive(p: Patient) {
+    try {
+      await apiRequest(`/api/patients/${p.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ archived: !p.archived }),
+      });
+      setNotice({
+        type: 'success',
+        message: p.archived ? `${p.name} restored.` : `${p.name} archived.`,
+      });
+      loadPatients();
+    } catch (err) {
+      setNotice({ type: 'error', message: err instanceof Error ? err.message : 'Action failed.' });
+    }
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-bold text-[#222A2A]">Patient Management</h2>
+          <p className="text-xs text-[#596363] mt-1">
+            Simulator registry — enter fictional demonstration data only.
+          </p>
+        </div>
+        {canCreate && (
+          <Button variant="primary" onClick={openCreate}>
+            <Plus className="w-4 h-4" />
+            Register Patient
+          </Button>
+        )}
+      </div>
+
+      {notice && (
+        <NoticeBanner
+          type={notice.type}
+          message={notice.message}
+          onDismiss={() => setNotice(null)}
+        />
+      )}
+
+      <Card>
+        <div className="p-4 border-b border-[#E5E3DC] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div className="relative flex-1 max-w-sm">
+            <Search className="w-4 h-4 text-[#7E8787] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search by ID, name, phone, or email..."
+              className="pl-9"
+            />
+          </div>
+
+          <div className="flex items-center gap-1 p-1 bg-[#F3F1EC] rounded-lg w-fit">
+            <button
+              type="button"
+              onClick={() => setShowArchived(false)}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer ${
+                !showArchived ? 'bg-white text-[#222A2A] shadow-xs' : 'text-[#596363]'
+              }`}
+            >
+              Active Only
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowArchived(true)}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer ${
+                showArchived ? 'bg-white text-[#222A2A] shadow-xs' : 'text-[#596363]'
+              }`}
+            >
+              Include Archived
+            </button>
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="p-8 text-sm text-[#596363] text-center">Loading patient records...</div>
+        ) : patients.length === 0 ? (
+          <EmptyState
+            title="No matching patient records"
