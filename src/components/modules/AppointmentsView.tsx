@@ -182,3 +182,96 @@ export function AppointmentsView({ role }: { role: UserRole }) {
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer ${
                 viewMode === 'calendar' ? 'bg-white text-[#222A2A] shadow-xs' : 'text-[#596363]'
               }`}
+            >
+              <Calendar className="w-3.5 h-3.5" />
+              Calendar View
+            </button>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {viewMode === 'calendar' && (
+              <Input
+                type="month"
+                value={selectedMonth}
+                onChange={(e) => setSelectedMonth(e.target.value)}
+                className="w-auto py-1.5 text-xs"
+              />
+            )}
+            <Select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="w-auto py-1.5 text-xs"
+            >
+              <option value="All">All Statuses</option>
+              <option value="Scheduled">Scheduled</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </Select>
+          </div>
+        </div>
+
+        {viewMode === 'list' ? (
+          appointments.length === 0 ? (
+            <EmptyState
+              title="No appointments match this filter"
+              description="Schedule a new slot or switch status filters."
+            />
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-[#E5E3DC] text-left text-xs text-[#596363]">
+                    <th className="px-4 py-3 font-medium">Date & Time</th>
+                    <th className="px-4 py-3 font-medium">Patient</th>
+                    <th className="px-4 py-3 font-medium">Doctor</th>
+                    <th className="px-4 py-3 font-medium">Department</th>
+                    <th className="px-4 py-3 font-medium">Type</th>
+                    <th className="px-4 py-3 font-medium">Status</th>
+                    {canSchedule && <th className="px-4 py-3 font-medium text-right">Update</th>}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E5E3DC]">
+                  {appointments.map((apt) => (
+                    <tr key={apt.id} className="hover:bg-[#FAF9F6]">
+                      <td className="px-4 py-3">
+                        <p className="font-mono tabular-nums text-xs font-medium text-[#222A2A]">
+                          {apt.date} · {apt.time}
+                        </p>
+                        <p className="text-[11px] font-mono text-[#596363]">
+                          {apt.id} · {apt.durationMinutes}m
+                        </p>
+                      </td>
+                      <td className="px-4 py-3 font-medium text-[#222A2A]">{apt.patientName}</td>
+                      <td className="px-4 py-3 text-xs text-[#596363]">{apt.doctorName}</td>
+                      <td className="px-4 py-3 text-xs text-[#596363]">{apt.departmentName}</td>
+                      <td className="px-4 py-3 text-xs text-[#596363]">{apt.type}</td>
+                      <td className="px-4 py-3">
+                        <StatusText
+                          label={apt.status}
+                          tone={
+                            apt.status === 'Confirmed' || apt.status === 'Completed'
+                              ? 'teal'
+                              : apt.status === 'Cancelled'
+                                ? 'red'
+                                : 'orange'
+                          }
+                        />
+                      </td>
+                      {canSchedule && (
+                        <td className="px-4 py-3 text-right">
+                          <Select
+                            aria-label={`Change status for ${apt.id}`}
+                            value={apt.status}
+                            onChange={(e) =>
+                              updateStatus(apt.id, e.target.value as AppointmentStatus)
+                            }
+                            className="w-32 py-1 px-2 text-xs inline-block"
+                          >
+                            <option value="Scheduled">Scheduled</option>
+                            <option value="Confirmed">Confirmed</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                          </Select>
+                        </td>
+                      )}
