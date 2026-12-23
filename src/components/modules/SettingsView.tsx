@@ -87,3 +87,93 @@ export function SettingsView({ currentUser }: { currentUser: PublicUser }) {
     try {
       const text = await file.text();
       const parsed = JSON.parse(text);
+      const res = await apiRequest<{ restoredKeys: string[] }>('/api/restore', {
+        method: 'POST',
+        body: JSON.stringify(parsed),
+      });
+      setNotice({
+        type: 'success',
+        message: `Backup restored (${res.restoredKeys.join(', ')}).`,
+      });
+      loadAll();
+    } catch (err) {
+      setNotice({
+        type: 'error',
+        message: err instanceof Error ? err.message : 'Invalid backup file.',
+      });
+    } finally {
+      e.target.value = '';
+    }
+  }
+
+  if (!settings) {
+    return <div className="p-10 text-center text-sm text-[#596363]">Loading settings...</div>;
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-xl font-bold text-[#222A2A]">Settings & Administration</h2>
+        <p className="text-xs text-[#596363] mt-1">
+          Hospital profile, scheduling rules, billing defaults, user access, and JSON data backup.
+        </p>
+      </div>
+
+      {notice && (
+        <NoticeBanner type={notice.type} message={notice.message} onDismiss={() => setNotice(null)} />
+      )}
+
+      {/* Profile, Scheduling, and Billing Settings */}
+      <form onSubmit={saveSettings}>
+        <Card className="p-6 space-y-6">
+          <div>
+            <h3 className="text-sm font-semibold text-[#222A2A]">Hospital Profile</h3>
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Field label="Hospital Name">
+                <Input
+                  value={settings.hospitalName}
+                  onChange={(e) => setSettings({ ...settings, hospitalName: e.target.value })}
+                />
+              </Field>
+              <Field label="Phone">
+                <Input
+                  value={settings.phone}
+                  onChange={(e) => setSettings({ ...settings, phone: e.target.value })}
+                />
+              </Field>
+              <Field label="Email">
+                <Input
+                  type="email"
+                  value={settings.email}
+                  onChange={(e) => setSettings({ ...settings, email: e.target.value })}
+                />
+              </Field>
+              <Field label="Timezone">
+                <Input
+                  value={settings.timezone}
+                  onChange={(e) => setSettings({ ...settings, timezone: e.target.value })}
+                />
+              </Field>
+              <div className="sm:col-span-2">
+                <Field label="Address">
+                  <Input
+                    value={settings.address}
+                    onChange={(e) => setSettings({ ...settings, address: e.target.value })}
+                  />
+                </Field>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-5 border-t border-[#E5E3DC]">
+            <h3 className="text-sm font-semibold text-[#222A2A]">Appointment Rules</h3>
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <Field label="Default Slot (minutes)">
+                <Input
+                  type="number"
+                  min={15}
+                  max={120}
+                  value={settings.appointmentSlotMinutes}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
