@@ -97,3 +97,103 @@ export function BillingView({ role }: { role: UserRole }) {
       });
       setCreateOpen(false);
       setNotice({ type: 'success', message: 'Invoice created with server-verified totals.' });
+      loadAll();
+    } catch (err) {
+      setNotice({ type: 'error', message: err instanceof Error ? err.message : 'Failed.' });
+    }
+  }
+
+  async function handleRecordPayment(e: React.FormEvent) {
+    e.preventDefault();
+    if (!payTarget) return;
+    try {
+      await apiRequest(`/api/invoices/${payTarget.id}/payments`, {
+        method: 'POST',
+        body: JSON.stringify({ amount: payAmount, method: payMethod, reference: payRef }),
+      });
+      setPayTarget(null);
+      setNotice({ type: 'success', message: `Payment recorded for ${payTarget.id}.` });
+      loadAll();
+    } catch (err) {
+      setNotice({ type: 'error', message: err instanceof Error ? err.message : 'Failed.' });
+    }
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 no-print">
+        <div>
+          <h2 className="text-xl font-bold text-[#222A2A]">Billing Management</h2>
+          <p className="text-xs text-[#596363] mt-1">
+            Administrative invoicing with server-calculated totals, payment logs, and printable statements.
+          </p>
+        </div>
+        {canEdit && (
+          <Button
+            variant="primary"
+            onClick={() => {
+              setInvPatientId(patients[0]?.id || '');
+              setInvRef('Administrative Service');
+              setInvDiscount(0);
+              setInvNotes('');
+              setLineItems([{ description: 'Administrative desk fee', quantity: 1, unitPrice: 120 }]);
+              setCreateOpen(true);
+            }}
+          >
+            <Plus className="w-4 h-4" />
+            Create Invoice
+          </Button>
+        )}
+      </div>
+
+      {notice && (
+        <div className="no-print">
+          <NoticeBanner type={notice.type} message={notice.message} onDismiss={() => setNotice(null)} />
+        </div>
+      )}
+
+      <Card className="no-print">
+        <div className="p-4 border-b border-[#E5E3DC] flex items-center gap-1">
+          <div className="flex items-center gap-1 p-1 bg-[#F3F1EC] rounded-lg">
+            {['All', 'Unpaid', 'Partial', 'Paid', 'Void'].map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setStatusFilter(s)}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer ${
+                  statusFilter === s ? 'bg-white text-[#222A2A] shadow-xs' : 'text-[#596363]'
+                }`}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {invoices.length === 0 ? (
+          <EmptyState
+            title="No invoices found"
+            description="Create an administrative invoice to simulate billing statements."
+          />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-[#E5E3DC] text-left text-xs text-[#596363]">
+                  <th className="px-4 py-3 font-medium">Invoice</th>
+                  <th className="px-4 py-3 font-medium">Patient</th>
+                  <th className="px-4 py-3 font-medium">Issued / Due</th>
+                  <th className="px-4 py-3 font-medium text-right">Total</th>
+                  <th className="px-4 py-3 font-medium text-right">Balance</th>
+                  <th className="px-4 py-3 font-medium">Status</th>
+                  <th className="px-4 py-3 font-medium text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E5E3DC]">
+                {invoices.map((inv) => (
+                  <tr key={inv.id} className="hover:bg-[#FAF9F6]">
+                    <td className="px-4 py-3">
+                      <p className="font-mono text-xs font-semibold text-[#222A2A]">{inv.id}</p>
+                      <p className="text-[11px] text-[#596363]">{inv.serviceRef}</p>
+                    </td>
+                    <td className="px-4 py-3 font-medium text-[#222A2A]">{inv.patientName}</td>
