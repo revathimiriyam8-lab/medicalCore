@@ -195,3 +195,102 @@ export function PatientsView({ role }: { role: UserRole }) {
         ) : patients.length === 0 ? (
           <EmptyState
             title="No matching patient records"
+            description="Adjust your search filter or register a new fictional patient profile."
+            action={
+              canCreate ? (
+                <Button variant="primary" size="sm" onClick={openCreate}>
+                  Register First Patient
+                </Button>
+              ) : undefined
+            }
+          />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-[#E5E3DC] text-left text-xs text-[#596363]">
+                  <th className="px-4 py-3 font-medium">Patient ID</th>
+                  <th className="px-4 py-3 font-medium">Name</th>
+                  <th className="px-4 py-3 font-medium">DOB</th>
+                  <th className="px-4 py-3 font-medium">Contact</th>
+                  <th className="px-4 py-3 font-medium">Registered</th>
+                  <th className="px-4 py-3 font-medium">Status</th>
+                  <th className="px-4 py-3 font-medium text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E5E3DC]">
+                {patients.map((p) => (
+                  <tr key={p.id} className="hover:bg-[#FAF9F6]">
+                    <td className="px-4 py-3 font-mono text-xs text-[#596363]">{p.id}</td>
+                    <td className="px-4 py-3">
+                      <p className="font-medium text-[#222A2A]">{p.name}</p>
+                      <p className="text-xs text-[#596363]">{p.gender}</p>
+                    </td>
+                    <td className="px-4 py-3 font-mono tabular-nums text-xs text-[#596363]">
+                      {p.dateOfBirth}
+                    </td>
+                    <td className="px-4 py-3">
+                      <p className="text-xs text-[#222A2A] font-mono tabular-nums">{p.phone}</p>
+                      <p className="text-xs text-[#596363]">{p.email || '—'}</p>
+                    </td>
+                    <td className="px-4 py-3 font-mono tabular-nums text-xs text-[#596363]">
+                      {p.registrationDate}
+                    </td>
+                    <td className="px-4 py-3">
+                      <StatusText
+                        label={p.archived ? 'Archived' : 'Active'}
+                        tone={p.archived ? 'neutral' : 'teal'}
+                      />
+                    </td>
+                    <td className="px-4 py-3 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => openDetail(p.id)}
+                          aria-label={`View ${p.name}`}
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          History
+                        </Button>
+                        {canEdit && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => openEdit(p)}
+                            aria-label={`Edit ${p.name}`}
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </Button>
+                        )}
+                        {canCreate && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => toggleArchive(p)}
+                            aria-label={p.archived ? 'Restore patient' : 'Archive patient'}
+                          >
+                            {p.archived ? (
+                              <ArchiveRestore className="w-3.5 h-3.5 text-[#0F766E]" />
+                            ) : (
+                              <Archive className="w-3.5 h-3.5 text-[#A6581D]" />
+                            )}
+                          </Button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+
+      {/* Register / Edit Modal */}
+      <Modal
+        open={modalOpen}
+        title={editingId ? 'Edit Patient Record' : 'Register Fictional Patient'}
+        subtitle="Use synthetic training data only — never real patient details."
+        onClose={() => setModalOpen(false)}
+        maxWidth="max-w-2xl"
