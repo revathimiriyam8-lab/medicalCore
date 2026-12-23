@@ -89,3 +89,95 @@ export function BedsView({ role }: { role: UserRole }) {
 
   async function toggleMaintenance(bed: Bed) {
     const nextStatus = bed.status === 'Maintenance' ? 'Available' : 'Maintenance';
+    try {
+      await apiRequest(`/api/beds/${bed.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      setNotice({ type: 'success', message: `Bed ${bed.label} marked ${nextStatus}.` });
+      loadData();
+    } catch (err) {
+      setNotice({ type: 'error', message: err instanceof Error ? err.message : 'Failed.' });
+    }
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-bold text-[#222A2A]">Ward & Bed Management</h2>
+          <p className="text-xs text-[#596363] mt-1">
+            Visual availability board. Occupied beds cannot be reassigned until discharged.
+          </p>
+        </div>
+        {canManage && (
+          <div className="flex items-center gap-2">
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setWardForm({
+                  name: '',
+                  departmentId: departments[0]?.id || '',
+                  floor: 'Floor 2',
+                  capacity: 4,
+                  description: '',
+                });
+                setWardModal(true);
+              }}
+            >
+              <Plus className="w-4 h-4" />
+              New Ward
+            </Button>
+            <Button
+              variant="primary"
+              onClick={() => {
+                setBedForm({
+                  wardId: wards[0]?.id || '',
+                  label: '',
+                  bedType: 'General',
+                  notes: '',
+                });
+                setBedModal(true);
+              }}
+            >
+              <Plus className="w-4 h-4" />
+              Add Bed
+            </Button>
+          </div>
+        )}
+      </div>
+
+      {notice && (
+        <NoticeBanner type={notice.type} message={notice.message} onDismiss={() => setNotice(null)} />
+      )}
+
+      {/* Visual Availability Summary Bar */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <Card className="p-4">
+          <p className="text-xs text-[#596363]">Total Beds</p>
+          <p className="text-2xl font-bold font-mono tabular-nums text-[#222A2A] mt-1">
+            {summary.total}
+          </p>
+        </Card>
+        <Card className="p-4">
+          <p className="text-xs text-[#596363]">Available</p>
+          <p className="text-2xl font-bold font-mono tabular-nums text-[#222A2A] mt-1">
+            {summary.available}
+          </p>
+        </Card>
+        <Card className="p-4 bg-[#EEF6F5] border-[#CFE2DF]">
+          <p className="text-xs text-[#0F5D57]">Occupied</p>
+          <p className="text-2xl font-bold font-mono tabular-nums text-[#0F5D57] mt-1">
+            {summary.occupied}
+          </p>
+        </Card>
+        <Card className="p-4 bg-[#FBF3EB] border-[#EDD8C2]">
+          <p className="text-xs text-[#8A4A18]">Maintenance</p>
+          <p className="text-2xl font-bold font-mono tabular-nums text-[#8A4A18] mt-1">
+            {summary.maintenance}
+          </p>
+        </Card>
+      </div>
+
+      {/* Ward Grids */}
+      <div className="space-y-5">
