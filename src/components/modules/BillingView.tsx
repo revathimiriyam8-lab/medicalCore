@@ -197,3 +197,102 @@ export function BillingView({ role }: { role: UserRole }) {
                       <p className="text-[11px] text-[#596363]">{inv.serviceRef}</p>
                     </td>
                     <td className="px-4 py-3 font-medium text-[#222A2A]">{inv.patientName}</td>
+                    <td className="px-4 py-3 font-mono tabular-nums text-xs text-[#596363]">
+                      {inv.issuedDate} / {inv.dueDate}
+                    </td>
+                    <td className="px-4 py-3 text-right font-mono tabular-nums text-xs text-[#222A2A]">
+                      {currency}
+                      {inv.totalAmount.toFixed(2)}
+                    </td>
+                    <td className="px-4 py-3 text-right font-mono tabular-nums text-xs font-semibold text-[#222A2A]">
+                      {currency}
+                      {inv.balanceDue.toFixed(2)}
+                    </td>
+                    <td className="px-4 py-3">
+                      <StatusText
+                        label={inv.status}
+                        tone={
+                          inv.status === 'Paid'
+                            ? 'teal'
+                            : inv.status === 'Partial'
+                              ? 'orange'
+                              : inv.status === 'Void'
+                                ? 'neutral'
+                                : 'red'
+                        }
+                      />
+                    </td>
+                    <td className="px-4 py-3 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1">
+                        {canEdit && inv.balanceDue > 0 && inv.status !== 'Void' && (
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => {
+                              setPayTarget(inv);
+                              setPayAmount(inv.balanceDue);
+                              setPayMethod('Card');
+                              setPayRef('');
+                            }}
+                          >
+                            <CreditCard className="w-3.5 h-3.5" />
+                            Pay
+                          </Button>
+                        )}
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setPrintTarget(inv)}
+                        >
+                          <Printer className="w-3.5 h-3.5" />
+                          Statement
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+
+      {/* Create Invoice Modal */}
+      <Modal
+        open={createOpen}
+        title="Create Administrative Invoice"
+        subtitle="Totals are verified and recalculated on the server upon submission."
+        onClose={() => setCreateOpen(false)}
+        maxWidth="max-w-2xl"
+      >
+        <form onSubmit={handleCreateInvoice} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label="Patient" required>
+              <Select
+                value={invPatientId}
+                onChange={(e) => setInvPatientId(e.target.value)}
+                required
+              >
+                {patients.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} ({p.id})
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Service Reference" required>
+              <Input
+                value={invRef}
+                onChange={(e) => setInvRef(e.target.value)}
+                required
+              />
+            </Field>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-[#222A2A]">Line Items</span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
