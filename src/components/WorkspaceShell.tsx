@@ -96,3 +96,102 @@ export function WorkspaceShell({
                       type="button"
                       onClick={() => {
                         onSelectModule(item.id);
+                        setMobileOpen(false);
+                      }}
+                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                        active
+                          ? 'bg-[#0F766E] text-white'
+                          : 'text-[#C6D2D2] hover:bg-white/8 hover:text-white'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+            </div>
+          </div>
+        ))}
+      </nav>
+
+      <div className="p-4 border-t border-white/10 shrink-0 space-y-3">
+        <div className="px-1">
+          <p className="text-sm font-semibold text-white truncate">{user.name}</p>
+          <p className="text-xs text-[#9FB0B0] truncate">{user.role}</p>
+        </div>
+        <button
+          type="button"
+          onClick={onLogout}
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#D2DCDC] hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+        >
+          <LogOut className="w-3.5 h-3.5" />
+          Sign Out
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen flex bg-[#FAF9F6] text-[#222A2A]">
+      {/* Desktop sidebar */}
+      <aside className="hidden lg:block w-60 shrink-0 sticky top-0 h-screen no-print">
+        {sidebarContent}
+      </aside>
+
+      {/* Mobile drawer */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-50 lg:hidden flex bg-black/45 no-print"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setMobileOpen(false);
+          }}
+        >
+          <div className="w-64 h-full">{sidebarContent}</div>
+        </div>
+      )}
+
+      {/* Main area */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur border-b border-[#E5E3DC] px-4 sm:px-8 flex items-center justify-between gap-4 no-print">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              className="lg:hidden p-2 -ml-2 rounded-lg text-[#596363] hover:text-[#222A2A] hover:bg-[#F3F1EC] cursor-pointer"
+              aria-label="Open navigation menu"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <div className="flex items-center gap-2 text-sm min-w-0">
+              <span className="text-[#596363] hidden sm:inline">MediCore</span>
+              <span className="text-[#B8B4AA] hidden sm:inline">/</span>
+              <h1 className="font-semibold text-[#222A2A] truncate">
+                {activeItem?.label || 'Dashboard'}
+              </h1>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4 text-xs text-[#596363] shrink-0">
+            <span className="hidden md:inline whitespace-nowrap">
+              Educational Simulator · Fictional Data
+            </span>
+            <span className="font-medium text-[#222A2A] whitespace-nowrap">
+              {user.role}
+            </span>
+          </div>
+        </header>
+
+        <main className="flex-1 p-4 sm:p-8 max-w-[1380px] w-full mx-auto">
+          {children}
+        </main>
+
+        <footer className="px-4 sm:px-8 py-4 border-t border-[#E5E3DC] text-[11px] text-[#596363] flex flex-wrap items-center justify-between gap-2 no-print">
+          <span>
+            MediCore Hospital Administration Simulator — Not for clinical diagnosis or real patient care.
+          </span>
+          <span className="font-mono">JSON Local Storage</span>
+        </footer>
+      </div>
+    </div>
+  );
+}
