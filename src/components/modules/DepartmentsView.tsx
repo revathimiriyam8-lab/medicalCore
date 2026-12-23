@@ -173,3 +173,91 @@ export function DepartmentsView({ role }: { role: UserRole }) {
           </Card>
         ))}
       </div>
+
+      <Modal
+        open={modalOpen}
+        title={editingId ? 'Edit Department' : 'Create Department'}
+        onClose={() => setModalOpen(false)}
+      >
+        <form onSubmit={handleSave} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label="Department Name" required>
+              <Input
+                value={form.name || ''}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                required
+              />
+            </Field>
+            <Field label="Code" required hint="2–4 letters/digits">
+              <Input
+                value={form.code || ''}
+                onChange={(e) => setForm({ ...form, code: e.target.value })}
+                placeholder="GM"
+                maxLength={4}
+                required
+              />
+            </Field>
+            <Field label="Department Head">
+              <Select
+                value={form.headStaffId || ''}
+                onChange={(e) => setForm({ ...form, headStaffId: e.target.value })}
+              >
+                <option value="">Unassigned</option>
+                {staff.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} ({s.role})
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Floor">
+              <Input
+                value={form.floor || ''}
+                onChange={(e) => setForm({ ...form, floor: e.target.value })}
+              />
+            </Field>
+            <Field label="Phone">
+              <Input
+                value={form.phone || ''}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              />
+            </Field>
+            <Field label="Email">
+              <Input
+                type="email"
+                value={form.email || ''}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+              />
+            </Field>
+          </div>
+          <Field label="Status">
+            <Select
+              value={form.status || 'Active'}
+              onChange={(e) =>
+                setForm({ ...form, status: e.target.value as Department['status'] })
+              }
+            >
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </Select>
+          </Field>
+          <Field label="Operational Description">
+            <Textarea
+              rows={2}
+              value={form.description || ''}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
+            />
+          </Field>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="secondary" type="button" onClick={() => setModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="primary" type="submit">
+              Save Department
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
