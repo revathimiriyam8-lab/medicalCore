@@ -393,3 +393,102 @@ export function PatientsView({ role }: { role: UserRole }) {
       >
         {detail && (
           <div className="space-y-6 text-sm">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pb-5 border-b border-[#E5E3DC]">
+              <div>
+                <p className="text-xs text-[#596363]">Date of Birth</p>
+                <p className="font-mono text-xs mt-0.5">{detail.patient.dateOfBirth}</p>
+              </div>
+              <div>
+                <p className="text-xs text-[#596363]">Phone</p>
+                <p className="font-mono text-xs mt-0.5">{detail.patient.phone}</p>
+              </div>
+              <div>
+                <p className="text-xs text-[#596363]">Email</p>
+                <p className="text-xs mt-0.5">{detail.patient.email || '—'}</p>
+              </div>
+              <div className="col-span-2">
+                <p className="text-xs text-[#596363]">Address</p>
+                <p className="text-xs mt-0.5">{detail.patient.address || '—'}</p>
+              </div>
+              <div>
+                <p className="text-xs text-[#596363]">Emergency Contact</p>
+                <p className="text-xs mt-0.5">
+                  {detail.patient.emergencyContactName || '—'}
+                  {detail.patient.emergencyContactPhone
+                    ? ` · ${detail.patient.emergencyContactPhone}`
+                    : ''}
+                </p>
+              </div>
+            </div>
+
+            <div>
+              <h4 className="text-xs font-semibold text-[#222A2A] mb-2">
+                Appointments ({detail.appointments.length})
+              </h4>
+              {detail.appointments.length === 0 ? (
+                <p className="text-xs text-[#596363]">No appointments recorded.</p>
+              ) : (
+                <div className="divide-y divide-[#E5E3DC] border border-[#E5E3DC] rounded-lg">
+                  {detail.appointments.map((a) => (
+                    <div key={a.id} className="px-3 py-2 flex items-center justify-between text-xs">
+                      <span className="font-mono tabular-nums">
+                        {a.date} {a.time} · {a.type}
+                      </span>
+                      <StatusText label={a.status} tone={a.status === 'Cancelled' ? 'red' : 'teal'} />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div>
+              <h4 className="text-xs font-semibold text-[#222A2A] mb-2">
+                Admissions ({detail.admissions.length})
+              </h4>
+              {detail.admissions.length === 0 ? (
+                <p className="text-xs text-[#596363]">No admission records.</p>
+              ) : (
+                <div className="divide-y divide-[#E5E3DC] border border-[#E5E3DC] rounded-lg">
+                  {detail.admissions.map((adm) => (
+                    <div key={adm.id} className="px-3 py-2 flex items-center justify-between text-xs">
+                      <span>
+                        <span className="font-mono">{adm.id}</span> · {adm.admissionDate} →{' '}
+                        {adm.dischargeDate || adm.expectedDischargeDate}
+                      </span>
+                      <StatusText
+                        label={adm.status}
+                        tone={adm.status === 'Discharged' ? 'neutral' : 'orange'}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div>
+              <h4 className="text-xs font-semibold text-[#222A2A] mb-2">
+                Billing Statements ({detail.invoices.length})
+              </h4>
+              {detail.invoices.length === 0 ? (
+                <p className="text-xs text-[#596363]">No invoices recorded.</p>
+              ) : (
+                <div className="divide-y divide-[#E5E3DC] border border-[#E5E3DC] rounded-lg">
+                  {detail.invoices.map((inv) => (
+                    <div key={inv.id} className="px-3 py-2 flex items-center justify-between text-xs">
+                      <span>
+                        <span className="font-mono">{inv.id}</span> · {inv.serviceRef}
+                      </span>
+                      <span className="font-mono tabular-nums">
+                        ${inv.totalAmount.toFixed(2)} ({inv.status})
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </Modal>
+    </div>
+  );
+}
