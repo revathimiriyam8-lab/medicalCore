@@ -214,3 +214,111 @@ export function StaffView({ role }: { role: UserRole }) {
                   </tr>
                 ))}
               </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+
+      <Modal
+        open={modalOpen}
+        title={editingId ? 'Edit Staff Member' : 'Add Staff Member'}
+        onClose={() => setModalOpen(false)}
+        maxWidth="max-w-xl"
+      >
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label="Full Name" required>
+              <Input
+                value={form.name || ''}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                required
+              />
+            </Field>
+            <Field label="Role" required>
+              <Select
+                value={form.role || 'Doctor'}
+                onChange={(e) =>
+                  setForm({ ...form, role: e.target.value as StaffMember['role'] })
+                }
+              >
+                <option value="Doctor">Doctor</option>
+                <option value="Nurse">Nurse</option>
+                <option value="Receptionist">Receptionist</option>
+                <option value="Billing Staff">Billing Staff</option>
+                <option value="Administrator">Administrator</option>
+              </Select>
+            </Field>
+            <Field label="Department" required>
+              <Select
+                value={form.departmentId || ''}
+                onChange={(e) => setForm({ ...form, departmentId: e.target.value })}
+                required
+              >
+                {departments.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Employment Status">
+              <Select
+                value={form.employmentStatus || 'Active'}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    employmentStatus: e.target.value as StaffMember['employmentStatus'],
+                  })
+                }
+              >
+                <option value="Active">Active</option>
+                <option value="On Leave">On Leave</option>
+                <option value="Inactive">Inactive</option>
+              </Select>
+            </Field>
+            <Field label="Qualifications">
+              <Input
+                value={form.qualifications || ''}
+                onChange={(e) => setForm({ ...form, qualifications: e.target.value })}
+              />
+            </Field>
+            <Field label="Specialization">
+              <Input
+                value={form.specialization || ''}
+                onChange={(e) => setForm({ ...form, specialization: e.target.value })}
+              />
+            </Field>
+            <Field label="Phone">
+              <Input
+                value={form.phone || ''}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              />
+            </Field>
+            <Field label="Email">
+              <Input
+                type="email"
+                value={form.email || ''}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+              />
+            </Field>
+          </div>
+          <Field label="Schedule">
+            <Input
+              value={form.schedule || ''}
+              onChange={(e) => setForm({ ...form, schedule: e.target.value })}
+              placeholder="Mon–Fri · 08:30–16:30"
+            />
+          </Field>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="secondary" type="button" onClick={() => setModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="primary" type="submit">
+              Save Profile
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
