@@ -201,3 +201,104 @@ export function InventoryView({ role }: { role: UserRole }) {
                     {item.isLowStock && <StatusText label="Low Stock" tone="orange" />}
                     {item.expiryFlag === 'Expired' && <StatusText label="Expired" tone="red" />}
                     {item.expiryFlag === 'Expiring Soon' && (
+                      <StatusText label={`Exp. ${item.daysUntilExpiry}d`} tone="orange" />
+                    )}
+                    {!item.isLowStock && item.expiryFlag === 'OK' && (
+                      <StatusText label="Nominal" tone="teal" />
+                    )}
+                  </td>
+                  {canAdjust && (
+                    <td className="px-4 py-3 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1">
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => {
+                            setMoveTarget(item);
+                            setMoveType('IN');
+                            setMoveQty(10);
+                          }}
+                        >
+                          <ArrowDownLeft className="w-3.5 h-3.5 text-[#0F766E]" />
+                          In
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => {
+                            setMoveTarget(item);
+                            setMoveType('OUT');
+                            setMoveQty(1);
+                          }}
+                        >
+                          <ArrowUpRight className="w-3.5 h-3.5 text-[#A6581D]" />
+                          Out
+                        </Button>
+                      </div>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+
+      {/* Stock Movement Log */}
+      <Card>
+        <div className="px-5 py-3.5 border-b border-[#E5E3DC]">
+          <h3 className="text-sm font-semibold text-[#222A2A]">Recent Stock Ledger</h3>
+        </div>
+        <div className="divide-y divide-[#E5E3DC]">
+          {txns.slice(0, 10).map((t) => (
+            <div key={t.id} className="px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div>
+                <span className="font-mono text-[#596363] mr-2">{t.recordedAt}</span>
+                <span className="font-semibold text-[#222A2A]">{t.itemName}</span>
+                <span className="text-[#596363] ml-2">· {t.reason}</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="text-[#596363]">{t.recordedBy}</span>
+                <span
+                  className={`font-mono tabular-nums font-semibold ${
+                    t.type === 'IN' ? 'text-[#0F766E]' : 'text-[#A6581D]'
+                  }`}
+                >
+                  {t.type === 'IN' ? '+' : '−'}
+                  {t.quantity}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      <Modal open={addModal} title="Add Stock Item" onClose={() => setAddModal(false)}>
+        <form onSubmit={handleAddItem} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label="Product Name" required>
+              <Input
+                value={addForm.name}
+                onChange={(e) => setAddForm({ ...addForm, name: e.target.value })}
+                required
+              />
+            </Field>
+            <Field label="Category">
+              <Select
+                value={addForm.category}
+                onChange={(e) =>
+                  setAddForm({ ...addForm, category: e.target.value as InventoryItem['category'] })
+                }
+              >
+                <option value="Consumables">Consumables</option>
+                <option value="Bandages & Dressings">Bandages & Dressings</option>
+                <option value="IV Fluids">IV Fluids</option>
+                <option value="Antiseptic Stock">Antiseptic Stock</option>
+                <option value="Analgesic Stock">Analgesic Stock</option>
+                <option value="Oral Stock">Oral Stock</option>
+                <option value="Cold-Chain Stock">Cold-Chain Stock</option>
+              </Select>
+            </Field>
+            <Field label="Initial Quantity" required>
+              <Input
+                type="number"
