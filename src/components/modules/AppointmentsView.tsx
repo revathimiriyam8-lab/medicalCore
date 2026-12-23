@@ -275,3 +275,95 @@ export function AppointmentsView({ role }: { role: UserRole }) {
                           </Select>
                         </td>
                       )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )
+        ) : (
+          <div className="p-4">
+            <div className="grid grid-cols-7 gap-2 text-center text-[11px] font-semibold text-[#596363] mb-2">
+              {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
+                <div key={d}>{d}</div>
+              ))}
+            </div>
+            <div className="grid grid-cols-7 gap-2">
+              {calendarDays.map((cell, idx) => (
+                <div
+                  key={idx}
+                  className={`min-h-[92px] rounded-lg border p-1.5 text-left ${
+                    cell.date
+                      ? 'bg-[#FAF9F6] border-[#E5E3DC]'
+                      : 'bg-transparent border-transparent'
+                  }`}
+                >
+                  {cell.day && (
+                    <>
+                      <p className="text-[11px] font-mono tabular-nums text-[#596363] mb-1">
+                        {cell.day}
+                      </p>
+                      <div className="space-y-1">
+                        {cell.items.slice(0, 3).map((apt) => (
+                          <div
+                            key={apt.id}
+                            className={`text-[10px] leading-tight px-1.5 py-1 rounded border truncate ${
+                              apt.status === 'Cancelled'
+                                ? 'bg-[#FCF1F1] border-[#EBCACA] text-[#8F2A2A]'
+                                : apt.status === 'Confirmed' || apt.status === 'Completed'
+                                  ? 'bg-[#EEF6F5] border-[#C5E0DC] text-[#0F5D57]'
+                                  : 'bg-[#FBF3EB] border-[#EDD8C2] text-[#8A4A18]'
+                            }`}
+                            title={`${apt.time} · ${apt.patientName} (${apt.doctorName})`}
+                          >
+                            <span className="font-mono">{apt.time}</span> {apt.patientName}
+                          </div>
+                        ))}
+                        {cell.items.length > 3 && (
+                          <p className="text-[10px] text-[#596363] px-1">
+                            +{cell.items.length - 3} more
+                          </p>
+                        )}
+                      </div>
+                    </>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </Card>
+
+      <Modal
+        open={modalOpen}
+        title="Schedule Appointment"
+        subtitle="Conflicts with the selected doctor's existing non-cancelled slots are blocked."
+        onClose={() => setModalOpen(false)}
+        maxWidth="max-w-xl"
+      >
+        <form onSubmit={handleSchedule} className="space-y-4">
+          {formError && (
+            <NoticeBanner type="error" message={formError} onDismiss={() => setFormError('')} />
+          )}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label="Patient" required>
+              <Select
+                value={form.patientId}
+                onChange={(e) => setForm({ ...form, patientId: e.target.value })}
+                required
+              >
+                <option value="">Select patient...</option>
+                {patients.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} ({p.id})
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Doctor" required>
+              <Select
+                value={form.doctorId}
+                onChange={(e) => {
+                  const doc = staff.find((s) => s.id === e.target.value);
+                  setForm({
+                    ...form,
