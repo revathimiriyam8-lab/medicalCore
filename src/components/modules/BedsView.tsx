@@ -272,3 +272,95 @@ export function BedsView({ role }: { role: UserRole }) {
                 onChange={(e) => setWardForm({ ...wardForm, departmentId: e.target.value })}
                 required
               >
+                {departments.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Floor">
+              <Input
+                value={wardForm.floor}
+                onChange={(e) => setWardForm({ ...wardForm, floor: e.target.value })}
+              />
+            </Field>
+          </div>
+          <Field label="Target Capacity">
+            <Input
+              type="number"
+              min={1}
+              max={60}
+              value={wardForm.capacity}
+              onChange={(e) => setWardForm({ ...wardForm, capacity: Number(e.target.value) })}
+            />
+          </Field>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="secondary" type="button" onClick={() => setWardModal(false)}>
+              Cancel
+            </Button>
+            <Button variant="primary" type="submit">
+              Create Ward
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal open={bedModal} title="Add Bed to Ward" onClose={() => setBedModal(false)}>
+        <form onSubmit={handleCreateBed} className="space-y-4">
+          <Field label="Ward" required>
+            <Select
+              value={bedForm.wardId}
+              onChange={(e) => setBedForm({ ...bedForm, wardId: e.target.value })}
+              required
+            >
+              {wards.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label="Bed Label" required>
+              <Input
+                value={bedForm.label}
+                onChange={(e) => setBedForm({ ...bedForm, label: e.target.value })}
+                placeholder="A-107"
+                required
+              />
+            </Field>
+            <Field label="Bed Type">
+              <Select
+                value={bedForm.bedType}
+                onChange={(e) =>
+                  setBedForm({ ...bedForm, bedType: e.target.value as Bed['bedType'] })
+                }
+              >
+                <option value="General">General</option>
+                <option value="Semi-Private">Semi-Private</option>
+                <option value="Private">Private</option>
+                <option value="Observation">Observation</option>
+              </Select>
+            </Field>
+          </div>
+          <Field label="Notes">
+            <Input
+              value={bedForm.notes}
+              onChange={(e) => setBedForm({ ...bedForm, notes: e.target.value })}
+              placeholder="Optional room notes"
+            />
+          </Field>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="secondary" type="button" onClick={() => setBedModal(false)}>
+              Cancel
+            </Button>
+            <Button variant="primary" type="submit">
+              Add Bed
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
