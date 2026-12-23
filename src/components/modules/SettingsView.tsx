@@ -267,3 +267,93 @@ export function SettingsView({ currentUser }: { currentUser: PublicUser }) {
             Control simulator role assignments and active account status.
           </p>
         </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-[#E5E3DC] text-left text-xs text-[#596363]">
+                <th className="px-6 py-3 font-medium">User</th>
+                <th className="px-6 py-3 font-medium">Email</th>
+                <th className="px-6 py-3 font-medium">Role</th>
+                <th className="px-6 py-3 font-medium">Status</th>
+                <th className="px-6 py-3 font-medium text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E5E3DC]">
+              {users.map((u) => (
+                <tr key={u.id} className="hover:bg-[#FAF9F6]">
+                  <td className="px-6 py-3 font-medium text-[#222A2A]">{u.name}</td>
+                  <td className="px-6 py-3 font-mono text-xs text-[#596363]">{u.email}</td>
+                  <td className="px-6 py-3">
+                    <Select
+                      value={u.role}
+                      disabled={u.id === currentUser.id}
+                      onChange={(e) =>
+                        updateUser(u.id, { role: e.target.value as UserRole })
+                      }
+                      className="w-40 py-1 px-2 text-xs"
+                    >
+                      <option value="Administrator">Administrator</option>
+                      <option value="Receptionist">Receptionist</option>
+                      <option value="Doctor">Doctor</option>
+                      <option value="Nurse">Nurse</option>
+                      <option value="Billing Staff">Billing Staff</option>
+                    </Select>
+                  </td>
+                  <td className="px-6 py-3">
+                    <StatusText
+                      label={u.status}
+                      tone={u.status === 'Active' ? 'teal' : 'neutral'}
+                    />
+                  </td>
+                  <td className="px-6 py-3 text-right">
+                    {u.id !== currentUser.id ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() =>
+                          updateUser(u.id, {
+                            status: u.status === 'Active' ? 'Inactive' : 'Active',
+                          })
+                        }
+                      >
+                        {u.status === 'Active' ? 'Deactivate' : 'Activate'}
+                      </Button>
+                    ) : (
+                      <span className="text-xs text-[#596363]">Current user</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+
+      {/* Data Backup & Restore */}
+      <Card className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h3 className="text-sm font-semibold text-[#222A2A]">Data Backup & Restore</h3>
+          <p className="text-xs text-[#596363] mt-1">
+            Download a full JSON snapshot of simulation collections or restore from a saved backup.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Button variant="secondary" onClick={handleBackup}>
+            <Download className="w-4 h-4" />
+            Download Backup
+          </Button>
+          <label className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-[#0F766E] text-white hover:bg-[#115E59] cursor-pointer transition-colors whitespace-nowrap">
+            <Upload className="w-4 h-4" />
+            Restore JSON
+            <input
+              type="file"
+              accept="application/json,.json"
+              onChange={handleRestoreFile}
+              className="hidden"
+            />
+          </label>
+        </div>
+      </Card>
+    </div>
+  );
+}
