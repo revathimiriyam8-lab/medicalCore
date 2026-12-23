@@ -177,3 +177,93 @@ export function SettingsView({ currentUser }: { currentUser: PublicUser }) {
                   onChange={(e) =>
                     setSettings({
                       ...settings,
+                      appointmentSlotMinutes: Number(e.target.value),
+                    })
+                  }
+                />
+              </Field>
+              <Field label="Workday Start">
+                <Input
+                  type="time"
+                  value={settings.workdayStart}
+                  onChange={(e) => setSettings({ ...settings, workdayStart: e.target.value })}
+                />
+              </Field>
+              <Field label="Workday End">
+                <Input
+                  type="time"
+                  value={settings.workdayEnd}
+                  onChange={(e) => setSettings({ ...settings, workdayEnd: e.target.value })}
+                />
+              </Field>
+            </div>
+          </div>
+
+          <div className="pt-5 border-t border-[#E5E3DC]">
+            <h3 className="text-sm font-semibold text-[#222A2A]">Billing Defaults</h3>
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-4 gap-4">
+              <Field label="Currency Symbol">
+                <Input
+                  value={settings.currencySymbol}
+                  maxLength={4}
+                  onChange={(e) => setSettings({ ...settings, currencySymbol: e.target.value })}
+                />
+              </Field>
+              <Field label="Tax Rate (%)">
+                <Input
+                  type="number"
+                  min={0}
+                  max={30}
+                  step="0.5"
+                  value={settings.taxRatePercent}
+                  onChange={(e) =>
+                    setSettings({ ...settings, taxRatePercent: Number(e.target.value) })
+                  }
+                />
+              </Field>
+              <Field label="Invoice Prefix">
+                <Input
+                  value={settings.invoicePrefix}
+                  onChange={(e) => setSettings({ ...settings, invoicePrefix: e.target.value })}
+                />
+              </Field>
+              <Field label="Payment Terms (days)">
+                <Input
+                  type="number"
+                  min={0}
+                  max={120}
+                  value={settings.paymentTermsDays}
+                  onChange={(e) =>
+                    setSettings({ ...settings, paymentTermsDays: Number(e.target.value) })
+                  }
+                />
+              </Field>
+            </div>
+          </div>
+
+          <div className="pt-5 border-t border-[#E5E3DC]">
+            <Field label="Simulator Notice">
+              <Textarea
+                rows={2}
+                value={settings.simulatorNotice}
+                onChange={(e) => setSettings({ ...settings, simulatorNotice: e.target.value })}
+              />
+            </Field>
+          </div>
+
+          <div className="flex justify-end">
+            <Button variant="primary" type="submit" disabled={saving}>
+              {saving ? 'Saving...' : 'Save Settings'}
+            </Button>
+          </div>
+        </Card>
+      </form>
+
+      {/* User & Role Management */}
+      <Card>
+        <div className="px-6 py-4 border-b border-[#E5E3DC]">
+          <h3 className="text-sm font-semibold text-[#222A2A]">User & Role Management</h3>
+          <p className="text-xs text-[#596363] mt-0.5">
+            Control simulator role assignments and active account status.
+          </p>
+        </div>
