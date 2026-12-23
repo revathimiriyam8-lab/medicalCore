@@ -495,3 +495,103 @@ export function BillingView({ role }: { role: UserRole }) {
                 </p>
                 <p className="text-[#596363]">{printTarget.patientId}</p>
                 <p className="text-[#596363]">{printTarget.patientPhone}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-[#596363]">Reference</p>
+                <p className="font-medium text-[#222A2A] mt-0.5">{printTarget.serviceRef}</p>
+                <p className="text-[#596363] mt-1">Due: {printTarget.dueDate}</p>
+                <p className="text-[#596363]">Status: {printTarget.status}</p>
+              </div>
+            </div>
+
+            <table className="w-full text-xs border-y border-[#E5E3DC]">
+              <thead>
+                <tr className="text-left text-[#596363] border-b border-[#E5E3DC]">
+                  <th className="py-2.5 font-medium">Description</th>
+                  <th className="py-2.5 font-medium text-right">Qty</th>
+                  <th className="py-2.5 font-medium text-right">Unit Price</th>
+                  <th className="py-2.5 font-medium text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E5E3DC]">
+                {printTarget.items.map((it) => (
+                  <tr key={it.id}>
+                    <td className="py-2.5 text-[#222A2A]">{it.description}</td>
+                    <td className="py-2.5 text-right font-mono tabular-nums">{it.quantity}</td>
+                    <td className="py-2.5 text-right font-mono tabular-nums">
+                      {currency}
+                      {it.unitPrice.toFixed(2)}
+                    </td>
+                    <td className="py-2.5 text-right font-mono tabular-nums font-medium">
+                      {currency}
+                      {it.lineTotal.toFixed(2)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            <div className="mt-4 ml-auto max-w-xs space-y-1.5 text-xs font-mono tabular-nums">
+              <div className="flex justify-between">
+                <span className="text-[#596363]">Subtotal</span>
+                <span>
+                  {currency}
+                  {printTarget.subtotal.toFixed(2)}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#596363]">Discount</span>
+                <span>
+                  −{currency}
+                  {printTarget.discountAmount.toFixed(2)}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#596363]">Tax ({printTarget.taxRate}%)</span>
+                <span>
+                  {currency}
+                  {printTarget.taxAmount.toFixed(2)}
+                </span>
+              </div>
+              <div className="flex justify-between pt-2 border-t border-[#E5E3DC] text-sm font-bold text-[#222A2A]">
+                <span>Total</span>
+                <span>
+                  {currency}
+                  {printTarget.totalAmount.toFixed(2)}
+                </span>
+              </div>
+              <div className="flex justify-between text-[#0F766E]">
+                <span>Paid</span>
+                <span>
+                  {currency}
+                  {printTarget.paidAmount.toFixed(2)}
+                </span>
+              </div>
+              <div className="flex justify-between font-bold text-[#A6581D]">
+                <span>Balance Due</span>
+                <span>
+                  {currency}
+                  {printTarget.balanceDue.toFixed(2)}
+                </span>
+              </div>
+            </div>
+
+            <p className="mt-8 pt-4 border-t border-[#E5E3DC] text-[11px] text-[#596363]">
+              Educational simulator statement using fictional data. Not a real medical bill.
+            </p>
+
+            <div className="mt-6 flex justify-end gap-2 no-print">
+              <Button variant="secondary" onClick={() => setPrintTarget(null)}>
+                Close
+              </Button>
+              <Button variant="primary" onClick={() => window.print()}>
+                <Printer className="w-4 h-4" />
+                Print Statement
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
