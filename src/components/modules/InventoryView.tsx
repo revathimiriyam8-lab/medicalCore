@@ -99,3 +99,105 @@ export function InventoryView({ role }: { role: UserRole }) {
     if (filterMode === 'low') return item.isLowStock;
     if (filterMode === 'expiry') return item.expiryFlag !== 'OK';
     return true;
+  });
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-bold text-[#222A2A]">Pharmacy & Inventory Control</h2>
+          <p className="text-xs text-[#596363] mt-1">
+            Stock-control simulation only. No prescribing, dosing, or clinical recommendation features.
+          </p>
+        </div>
+        {canAdjust && (
+          <Button variant="primary" onClick={() => setAddModal(true)}>
+            <Plus className="w-4 h-4" />
+            Add Stock Item
+          </Button>
+        )}
+      </div>
+
+      {notice && (
+        <NoticeBanner type={notice.type} message={notice.message} onDismiss={() => setNotice(null)} />
+      )}
+
+      {/* Alert Summary Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <Card className="p-4">
+          <p className="text-xs text-[#596363]">Low-Stock Alerts</p>
+          <p className="text-2xl font-bold font-mono tabular-nums text-[#A6581D] mt-1">
+            {alerts.lowStockCount}
+          </p>
+        </Card>
+        <Card className="p-4">
+          <p className="text-xs text-[#596363]">Expiring ≤ 30 Days</p>
+          <p className="text-2xl font-bold font-mono tabular-nums text-[#A6581D] mt-1">
+            {alerts.expiringSoonCount}
+          </p>
+        </Card>
+        <Card className="p-4">
+          <p className="text-xs text-[#596363]">Expired Batches</p>
+          <p className="text-2xl font-bold font-mono tabular-nums text-[#B43B3B] mt-1">
+            {alerts.expiredCount}
+          </p>
+        </Card>
+      </div>
+
+      <Card>
+        <div className="p-4 border-b border-[#E5E3DC] flex items-center justify-between gap-3">
+          <div className="flex items-center gap-1 p-1 bg-[#F3F1EC] rounded-lg">
+            {[
+              { id: 'all', label: `All Items (${items.length})` },
+              { id: 'low', label: `Low Stock (${alerts.lowStockCount})` },
+              { id: 'expiry', label: `Expiry Review (${alerts.expiringSoonCount + alerts.expiredCount})` },
+            ].map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setFilterMode(t.id as 'all' | 'low' | 'expiry')}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap cursor-pointer ${
+                  filterMode === t.id ? 'bg-white text-[#222A2A] shadow-xs' : 'text-[#596363]'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-[#E5E3DC] text-left text-xs text-[#596363]">
+                <th className="px-4 py-3 font-medium">Product & Batch</th>
+                <th className="px-4 py-3 font-medium">Category</th>
+                <th className="px-4 py-3 font-medium text-right">Qty / Reorder</th>
+                <th className="px-4 py-3 font-medium">Expiry</th>
+                <th className="px-4 py-3 font-medium">Flags</th>
+                {canAdjust && <th className="px-4 py-3 font-medium text-right">Stock Move</th>}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E5E3DC]">
+              {visibleItems.map((item) => (
+                <tr key={item.id} className="hover:bg-[#FAF9F6]">
+                  <td className="px-4 py-3">
+                    <p className="font-medium text-[#222A2A]">{item.name}</p>
+                    <p className="text-[11px] font-mono text-[#596363]">
+                      {item.id} · Batch {item.batchRef}
+                    </p>
+                  </td>
+                  <td className="px-4 py-3 text-xs text-[#596363]">{item.category}</td>
+                  <td className="px-4 py-3 text-right font-mono tabular-nums text-xs">
+                    <span className={item.isLowStock ? 'font-bold text-[#A6581D]' : 'text-[#222A2A]'}>
+                      {item.quantity}
+                    </span>
+                    <span className="text-[#596363]"> / {item.reorderLevel} {item.unit}</span>
+                  </td>
+                  <td className="px-4 py-3 font-mono tabular-nums text-xs text-[#596363]">
+                    {item.expiryDate}
+                  </td>
+                  <td className="px-4 py-3 space-x-2">
+                    {item.isLowStock && <StatusText label="Low Stock" tone="orange" />}
+                    {item.expiryFlag === 'Expired' && <StatusText label="Expired" tone="red" />}
+                    {item.expiryFlag === 'Expiring Soon' && (
