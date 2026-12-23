@@ -270,3 +270,94 @@ export function LandingPage({
                   fallbackTitle="Inventory Logistics"
                 />
               </div>
+              <div>
+                <h3 className="text-base font-semibold text-[#222A2A]">Stock Logistics Only</h3>
+                <p className="text-sm text-[#596363] mt-1.5 leading-relaxed">
+                  Monitor batch quantities, reorder points, and expiry flags for consumables and
+                  supplies with full movement logs.
+                </p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        {/* Role Matrix */}
+        <section id="roles" className="bg-white border-y border-[#E5E3DC] py-20">
+          <div className="max-w-6xl mx-auto px-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+              <div className="lg:col-span-5">
+                <p className="text-xs font-semibold text-[#0F766E] mb-2">Role-Based Access</p>
+                <h2 className="text-3xl font-bold tracking-tight text-[#222A2A]">
+                  Tailored access for five hospital roles.
+                </h2>
+                <p className="text-sm text-[#596363] mt-3 leading-relaxed">
+                  Every API route verifies the active session and role permissions on the server.
+                  Switch between demonstration accounts on the sign-in screen to inspect how
+                  permissions shape navigation and actions.
+                </p>
+                <div className="mt-6">
+                  <Button variant="primary" onClick={onLogin}>
+                    Explore Demo Accounts
+                    <ArrowRight className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7 divide-y divide-[#E5E3DC] border-y border-[#E5E3DC]">
+                {ROLES.map((item) => (
+                  <div
+                    key={item.role}
+                    className="py-4 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6 items-baseline"
+                  >
+                    <p className="sm:col-span-4 text-sm font-semibold text-[#222A2A]">
+                      {item.role}
+                    </p>
+                    <p className="sm:col-span-8 text-sm text-[#596363] leading-relaxed">
+                      {item.scope}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Safety & Educational Scope Notice */}
+        <section id="safety" className="max-w-6xl mx-auto px-6 py-16">
+          <div className="bg-[#EEF6F5] border border-[#C9E0DC] rounded-xl p-7 flex flex-col sm:flex-row gap-5 items-start">
+            <ShieldCheck className="w-6 h-6 text-[#0F766E] shrink-0 mt-0.5" />
+            <div className="space-y-2">
+              <h3 className="text-base font-semibold text-[#182020]">
+                Simulation & Safety Notice
+              </h3>
+              <p className="text-sm text-[#394A48] leading-relaxed max-w-3xl">
+                MediCore is an educational hospital administration simulator built exclusively with
+                fictional sample data. It does not diagnose medical conditions, recommend
+                treatments, prescribe medications, claim clinical compliance, or replace production
+                healthcare systems. Do not enter real patient or personal health information.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-[#E5E3DC] py-8">
+        <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#596363]">
+          <div className="flex items-center gap-3">
+            <span className="font-semibold text-[#222A2A]">MediCore</span>
+            <span aria-hidden="true">·</span>
+            <span>Hospital Administration Simulator (Educational Use)</span>
+          </div>
+          <div className="flex items-center gap-5">
+            <button onClick={onLogin} className="hover:text-[#0F766E] cursor-pointer">
+              Login
+            </button>
+            <button onClick={onGetStarted} className="hover:text-[#0F766E] cursor-pointer">
+              Register
+            </button>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
