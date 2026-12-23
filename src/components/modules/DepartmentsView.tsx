@@ -85,3 +85,91 @@ export function DepartmentsView({ role }: { role: UserRole }) {
           body: JSON.stringify(payload),
         });
         setNotice({ type: 'success', message: 'Department created.' });
+      }
+      setModalOpen(false);
+      loadData();
+    } catch (err) {
+      setNotice({ type: 'error', message: err instanceof Error ? err.message : 'Save failed.' });
+    }
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-bold text-[#222A2A]">Department Management</h2>
+          <p className="text-xs text-[#596363] mt-1">
+            Operational overview, department leads, contact lines, and assigned staff counts.
+          </p>
+        </div>
+        {isAdmin && (
+          <Button variant="primary" onClick={openCreate}>
+            <Plus className="w-4 h-4" />
+            New Department
+          </Button>
+        )}
+      </div>
+
+      {notice && (
+        <NoticeBanner type={notice.type} message={notice.message} onDismiss={() => setNotice(null)} />
+      )}
+
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        {departments.map((d) => (
+          <Card key={d.id} className="p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="font-mono text-xs text-[#C26B27] font-medium">
+                    {d.code} · {d.floor}
+                  </p>
+                  <h3 className="text-base font-semibold text-[#222A2A] mt-0.5">{d.name}</h3>
+                </div>
+                <StatusText label={d.status} tone={d.status === 'Active' ? 'teal' : 'neutral'} />
+              </div>
+              <p className="text-xs text-[#596363] mt-2 leading-relaxed">
+                {d.description || 'No description provided.'}
+              </p>
+
+              <div className="mt-4 pt-3 border-t border-[#E5E3DC] space-y-1 text-xs">
+                <p className="text-[#596363]">
+                  Lead:{' '}
+                  <span className="font-medium text-[#222A2A]">
+                    {d.headName || 'Unassigned'}
+                  </span>
+                </p>
+                <p className="text-[#596363] font-mono">
+                  {d.phone || '—'} · {d.email || '—'}
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-[#E5E3DC] flex items-center justify-between gap-3">
+              <div className="flex items-center gap-4 text-xs text-[#596363]">
+                <span>
+                  <strong className="font-mono tabular-nums text-[#222A2A]">{d.staffCount}</strong>{' '}
+                  staff
+                </span>
+                <span>
+                  <strong className="font-mono tabular-nums text-[#0F766E]">
+                    {d.appointmentCount}
+                  </strong>{' '}
+                  appts
+                </span>
+                <span>
+                  <strong className="font-mono tabular-nums text-[#C26B27]">
+                    {d.activeAdmissionCount}
+                  </strong>{' '}
+                  adm
+                </span>
+              </div>
+              {isAdmin && (
+                <Button variant="ghost" size="sm" onClick={() => openEdit(d)}>
+                  <Pencil className="w-3.5 h-3.5" />
+                  Edit
+                </Button>
+              )}
+            </div>
+          </Card>
+        ))}
+      </div>
