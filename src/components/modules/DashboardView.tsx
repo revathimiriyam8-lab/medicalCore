@@ -196,3 +196,103 @@ export function DashboardView({
                   {summary.availableBeds}
                 </p>
               </div>
+              <div className="p-3 rounded-lg bg-[#EEF6F5] border border-[#CFE2DF]">
+                <p className="text-[#0F5D57]">Occupied</p>
+                <p className="text-lg font-bold font-mono tabular-nums text-[#0F5D57] mt-0.5">
+                  {summary.occupiedBeds}
+                </p>
+              </div>
+              <div className="p-3 rounded-lg bg-[#FBF3EB] border border-[#EDD8C2]">
+                <p className="text-[#8A4A18]">Maintenance</p>
+                <p className="text-lg font-bold font-mono tabular-nums text-[#8A4A18] mt-0.5">
+                  {summary.maintenanceBeds}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {allowedModules.includes('beds') && (
+            <Button variant="secondary" size="sm" onClick={() => onNavigate('beds')}>
+              Open Ward & Bed Board
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Button>
+          )}
+        </Card>
+      </div>
+
+      {/* Department Statistics + Recent Administrative Activities */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <Card className="lg:col-span-7 overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#E5E3DC] flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-[#222A2A]">Department Statistics</h3>
+            {allowedModules.includes('departments') && (
+              <Button variant="ghost" size="sm" onClick={() => onNavigate('departments')}>
+                Manage
+              </Button>
+            )}
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-[#E5E3DC] text-left text-xs text-[#596363]">
+                  <th className="px-5 py-2.5 font-medium">Department</th>
+                  <th className="px-5 py-2.5 font-medium">Code</th>
+                  <th className="px-5 py-2.5 font-medium text-right">Staff</th>
+                  <th className="px-5 py-2.5 font-medium text-right">Today Appts</th>
+                  <th className="px-5 py-2.5 font-medium text-right">Active Adm</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E5E3DC]">
+                {summary.departmentStats.map((d) => (
+                  <tr key={d.id} className="hover:bg-[#FAF9F6]">
+                    <td className="px-5 py-3 font-medium text-[#222A2A]">{d.name}</td>
+                    <td className="px-5 py-3 font-mono text-xs text-[#596363]">{d.code}</td>
+                    <td className="px-5 py-3 text-right font-mono tabular-nums text-[#222A2A]">
+                      {d.staffCount}
+                    </td>
+                    <td className="px-5 py-3 text-right font-mono tabular-nums text-[#0F766E]">
+                      {d.todayAppointments}
+                    </td>
+                    <td className="px-5 py-3 text-right font-mono tabular-nums text-[#C26B27]">
+                      {d.activeAdmissions}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+
+        <Card className="lg:col-span-5">
+          <div className="px-5 py-4 border-b border-[#E5E3DC]">
+            <h3 className="text-sm font-semibold text-[#222A2A]">
+              Recent Administrative Activity
+            </h3>
+          </div>
+          <div className="divide-y divide-[#E5E3DC]">
+            {summary.recentActivities.map((act) => (
+              <div key={act.id} className="px-5 py-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="text-xs font-semibold text-[#222A2A]">
+                    {act.action}
+                    <span className="font-normal text-[#596363]"> · {act.module}</span>
+                  </p>
+                  <span className="text-[11px] font-mono text-[#596363] shrink-0">
+                    {new Date(act.timestamp).toLocaleTimeString([], {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </span>
+                </div>
+                <p className="text-xs text-[#596363] mt-0.5">{act.detail}</p>
+                <p className="text-[11px] text-[#7A8484] mt-0.5">
+                  {act.userName} ({act.userRole})
+                </p>
+              </div>
+            ))}
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
