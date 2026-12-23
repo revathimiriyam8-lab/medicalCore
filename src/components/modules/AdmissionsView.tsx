@@ -189,3 +189,98 @@ export function AdmissionsView({ role }: { role: UserRole }) {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
+                <tr className="border-b border-[#E5E3DC] text-left text-xs text-[#596363]">
+                  <th className="px-4 py-3 font-medium">Admission ID</th>
+                  <th className="px-4 py-3 font-medium">Patient</th>
+                  <th className="px-4 py-3 font-medium">Dept & Ward</th>
+                  <th className="px-4 py-3 font-medium">Bed</th>
+                  <th className="px-4 py-3 font-medium">Admitted</th>
+                  <th className="px-4 py-3 font-medium">Expected / Discharged</th>
+                  <th className="px-4 py-3 font-medium">Status</th>
+                  {canDischarge && <th className="px-4 py-3 font-medium text-right">Actions</th>}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E5E3DC]">
+                {admissions.map((adm) => (
+                  <tr key={adm.id} className="hover:bg-[#FAF9F6]">
+                    <td className="px-4 py-3 font-mono text-xs text-[#596363]">{adm.id}</td>
+                    <td className="px-4 py-3">
+                      <p className="font-medium text-[#222A2A]">{adm.patientName}</p>
+                      <p className="text-xs text-[#596363]">{adm.reason}</p>
+                    </td>
+                    <td className="px-4 py-3">
+                      <p className="text-xs text-[#222A2A]">{adm.departmentName}</p>
+                      <p className="text-xs text-[#596363]">{adm.wardName}</p>
+                    </td>
+                    <td className="px-4 py-3 font-mono text-xs font-medium text-[#0F766E]">
+                      {adm.bedLabel}
+                    </td>
+                    <td className="px-4 py-3 font-mono tabular-nums text-xs text-[#596363]">
+                      {adm.admissionDate}
+                    </td>
+                    <td className="px-4 py-3 font-mono tabular-nums text-xs text-[#596363]">
+                      {adm.dischargeDate || adm.expectedDischargeDate}
+                    </td>
+                    <td className="px-4 py-3">
+                      <StatusText
+                        label={adm.status}
+                        tone={
+                          adm.status === 'Admitted'
+                            ? 'teal'
+                            : adm.status === 'Pending Discharge'
+                              ? 'orange'
+                              : 'neutral'
+                        }
+                      />
+                    </td>
+                    {canDischarge && (
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
+                        {adm.status !== 'Discharged' ? (
+                          <div className="inline-flex items-center gap-1">
+                            {adm.status === 'Admitted' && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleStatusChange(adm, 'Pending Discharge')}
+                              >
+                                Prep Discharge
+                              </Button>
+                            )}
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => handleStatusChange(adm, 'Discharged')}
+                            >
+                              Discharge
+                            </Button>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-[#7E8787]">Completed</span>
+                        )}
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+
+      <Modal
+        open={modalOpen}
+        title="Admit Patient (Simulation)"
+        subtitle="Only Available beds can be selected. Occupied and Maintenance beds are locked."
+        onClose={() => setModalOpen(false)}
+        maxWidth="max-w-xl"
+      >
+        <form onSubmit={handleAdmit} className="space-y-4">
+          {formError && (
+            <NoticeBanner type="error" message={formError} onDismiss={() => setFormError('')} />
+          )}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label="Patient" required>
+              <Select
+                value={form.patientId}
+                onChange={(e) => setForm({ ...form, patientId: e.target.value })}
+                required
