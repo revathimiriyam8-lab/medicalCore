@@ -396,3 +396,102 @@ export function BillingView({ role }: { role: UserRole }) {
 
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="secondary" type="button" onClick={() => setCreateOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="primary" type="submit">
+              Issue Invoice
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Record Payment Modal */}
+      <Modal
+        open={Boolean(payTarget)}
+        title={payTarget ? `Record Payment — ${payTarget.id}` : ''}
+        subtitle={
+          payTarget
+            ? `Balance due: ${currency}${payTarget.balanceDue.toFixed(2)}`
+            : ''
+        }
+        onClose={() => setPayTarget(null)}
+      >
+        <form onSubmit={handleRecordPayment} className="space-y-4">
+          <Field label={`Payment Amount (${currency})`} required>
+            <Input
+              type="number"
+              min={0.01}
+              step="0.01"
+              max={payTarget?.balanceDue}
+              value={payAmount}
+              onChange={(e) => setPayAmount(Number(e.target.value))}
+              required
+            />
+          </Field>
+          <Field label="Method">
+            <Select
+              value={payMethod}
+              onChange={(e) => setPayMethod(e.target.value as PaymentRecord['method'])}
+            >
+              <option value="Card">Card</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Cash">Cash</option>
+              <option value="Insurance Sim">Insurance Sim</option>
+            </Select>
+          </Field>
+          <Field label="Reference Code">
+            <Input
+              value={payRef}
+              onChange={(e) => setPayRef(e.target.value)}
+              placeholder="SIM-REF-1001"
+            />
+          </Field>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="secondary" type="button" onClick={() => setPayTarget(null)}>
+              Cancel
+            </Button>
+            <Button variant="primary" type="submit">
+              Record Payment
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Printable Billing Statement (renders in modal on screen and clean full page on print) */}
+      {printTarget && (
+        <div
+          className="fixed inset-0 z-50 bg-[#182020]/50 flex items-center justify-center p-4 overflow-y-auto"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setPrintTarget(null);
+          }}
+        >
+          <div className="bg-white border border-[#E5E3DC] rounded-xl max-w-2xl w-full p-8 print-container">
+            <div className="flex items-start justify-between gap-4 border-b border-[#E5E3DC] pb-6">
+              <div>
+                <h3 className="text-xl font-bold text-[#222A2A]">
+                  {settings?.hospitalName || 'MediCore General (Simulation Campus)'}
+                </h3>
+                <p className="text-xs text-[#596363] mt-1">{settings?.address}</p>
+                <p className="text-xs text-[#596363]">
+                  {settings?.phone} · {settings?.email}
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-xs font-semibold text-[#C26B27]">
+                  ADMINISTRATIVE STATEMENT (SIM)
+                </p>
+                <p className="font-mono text-base font-bold text-[#222A2A] mt-1">
+                  {printTarget.id}
+                </p>
+                <p className="text-xs text-[#596363]">Issued: {printTarget.issuedDate}</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-6 py-5 text-xs">
+              <div>
+                <p className="text-[#596363]">Billed To (Fictional)</p>
+                <p className="text-sm font-semibold text-[#222A2A] mt-0.5">
+                  {printTarget.patientName}
+                </p>
+                <p className="text-[#596363]">{printTarget.patientId}</p>
+                <p className="text-[#596363]">{printTarget.patientPhone}</p>
