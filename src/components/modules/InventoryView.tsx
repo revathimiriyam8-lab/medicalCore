@@ -302,3 +302,105 @@ export function InventoryView({ role }: { role: UserRole }) {
             <Field label="Initial Quantity" required>
               <Input
                 type="number"
+                min={0}
+                value={addForm.quantity}
+                onChange={(e) => setAddForm({ ...addForm, quantity: Number(e.target.value) })}
+                required
+              />
+            </Field>
+            <Field label="Unit" required>
+              <Input
+                value={addForm.unit}
+                onChange={(e) => setAddForm({ ...addForm, unit: e.target.value })}
+                placeholder="boxes, bags, packs"
+                required
+              />
+            </Field>
+            <Field label="Batch Reference">
+              <Input
+                value={addForm.batchRef}
+                onChange={(e) => setAddForm({ ...addForm, batchRef: e.target.value })}
+                placeholder="Auto-generated if blank"
+              />
+            </Field>
+            <Field label="Expiry Date" required>
+              <Input
+                type="date"
+                value={addForm.expiryDate}
+                onChange={(e) => setAddForm({ ...addForm, expiryDate: e.target.value })}
+                required
+              />
+            </Field>
+            <Field label="Reorder Level" required>
+              <Input
+                type="number"
+                min={0}
+                value={addForm.reorderLevel}
+                onChange={(e) =>
+                  setAddForm({ ...addForm, reorderLevel: Number(e.target.value) })
+                }
+                required
+              />
+            </Field>
+            <Field label="Unit Cost ($)">
+              <Input
+                type="number"
+                min={0}
+                step="0.01"
+                value={addForm.unitCost}
+                onChange={(e) => setAddForm({ ...addForm, unitCost: Number(e.target.value) })}
+              />
+            </Field>
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="secondary" type="button" onClick={() => setAddModal(false)}>
+              Cancel
+            </Button>
+            <Button variant="primary" type="submit">
+              Save Stock Item
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal
+        open={Boolean(moveTarget)}
+        title={moveTarget ? `Stock ${moveType === 'IN' ? 'In' : 'Out'} — ${moveTarget.name}` : ''}
+        subtitle={
+          moveTarget
+            ? `Available: ${moveTarget.quantity} ${moveTarget.unit} · Batch ${moveTarget.batchRef}`
+            : ''
+        }
+        onClose={() => setMoveTarget(null)}
+      >
+        <form onSubmit={handleMovement} className="space-y-4">
+          <Field label="Quantity" required>
+            <Input
+              type="number"
+              min={1}
+              max={moveType === 'OUT' && moveTarget ? moveTarget.quantity : undefined}
+              value={moveQty}
+              onChange={(e) => setMoveQty(Number(e.target.value))}
+              required
+            />
+          </Field>
+          <Field label="Reason / Transfer Note">
+            <Input
+              value={moveReason}
+              onChange={(e) => setMoveReason(e.target.value)}
+              placeholder={moveType === 'IN' ? 'Supplier delivery (sim)' : 'Ward restock transfer'}
+            />
+          </Field>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="secondary" type="button" onClick={() => setMoveTarget(null)}>
+              Cancel
+            </Button>
+            <Button variant={moveType === 'IN' ? 'primary' : 'accent'} type="submit">
+              Confirm Stock {moveType}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
