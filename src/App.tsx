@@ -62,3 +62,67 @@ export default function App() {
     return (
       <div className="min-h-screen bg-[#FAF9F6] flex items-center justify-center">
         <p className="text-sm text-[#596363]">Loading MediCore...</p>
+      </div>
+    );
+  }
+
+  if (screen === 'landing') {
+    return (
+      <LandingPage
+        onLogin={() => setScreen('login')}
+        onGetStarted={() => setScreen('register')}
+      />
+    );
+  }
+
+  if (screen === 'login' || screen === 'register') {
+    return (
+      <AuthScreen
+        initialMode={screen}
+        onBack={() => setScreen('landing')}
+        onAuthenticated={(payload) => {
+          setUser(payload.user);
+          setAllowedModules(payload.allowedModules);
+          setActiveModule(payload.allowedModules[0] || 'dashboard');
+          setScreen('workspace');
+        }}
+      />
+    );
+  }
+
+  if (!user) {
+    return (
+      <LandingPage
+        onLogin={() => setScreen('login')}
+        onGetStarted={() => setScreen('register')}
+      />
+    );
+  }
+
+  return (
+    <WorkspaceShell
+      user={user}
+      allowedModules={allowedModules}
+      activeModule={activeModule}
+      onSelectModule={handleSelectModule}
+      onLogout={handleLogout}
+    >
+      {activeModule === 'dashboard' && (
+        <DashboardView
+          allowedModules={allowedModules}
+          onNavigate={handleSelectModule}
+        />
+      )}
+      {activeModule === 'patients' && <PatientsView role={user.role} />}
+      {activeModule === 'staff' && <StaffView role={user.role} />}
+      {activeModule === 'departments' && <DepartmentsView role={user.role} />}
+      {activeModule === 'appointments' && <AppointmentsView role={user.role} />}
+      {activeModule === 'admissions' && <AdmissionsView role={user.role} />}
+      {activeModule === 'beds' && <BedsView role={user.role} />}
+      {activeModule === 'inventory' && <InventoryView role={user.role} />}
+      {activeModule === 'billing' && <BillingView role={user.role} />}
+      {activeModule === 'reports' && <ReportsView />}
+      {activeModule === 'settings' && <SettingsView currentUser={user} />}
+    </WorkspaceShell>
+  );
+}
