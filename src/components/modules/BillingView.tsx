@@ -296,3 +296,103 @@ export function BillingView({ role }: { role: UserRole }) {
                 type="button"
                 variant="ghost"
                 size="sm"
+                onClick={() =>
+                  setLineItems([
+                    ...lineItems,
+                    { description: '', quantity: 1, unitPrice: 0 },
+                  ])
+                }
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Add Row
+              </Button>
+            </div>
+            {lineItems.map((it, idx) => (
+              <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+                <div className="col-span-6">
+                  <Input
+                    placeholder="Service description"
+                    value={it.description}
+                    onChange={(e) => {
+                      const next = [...lineItems];
+                      next[idx].description = e.target.value;
+                      setLineItems(next);
+                    }}
+                    required
+                  />
+                </div>
+                <div className="col-span-2">
+                  <Input
+                    type="number"
+                    min={1}
+                    value={it.quantity}
+                    onChange={(e) => {
+                      const next = [...lineItems];
+                      next[idx].quantity = Number(e.target.value);
+                      setLineItems(next);
+                    }}
+                    required
+                  />
+                </div>
+                <div className="col-span-3">
+                  <Input
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    value={it.unitPrice}
+                    onChange={(e) => {
+                      const next = [...lineItems];
+                      next[idx].unitPrice = Number(e.target.value);
+                      setLineItems(next);
+                    }}
+                    required
+                  />
+                </div>
+                <div className="col-span-1 text-right">
+                  {lineItems.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setLineItems(lineItems.filter((_, i) => i !== idx))}
+                      className="text-[#B43B3B] hover:opacity-80 cursor-pointer p-1"
+                      aria-label="Remove line item"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[#E5E3DC]">
+            <Field label={`Discount (${currency})`}>
+              <Input
+                type="number"
+                min={0}
+                step="0.01"
+                value={invDiscount}
+                onChange={(e) => setInvDiscount(Number(e.target.value))}
+              />
+            </Field>
+            <div className="text-xs space-y-1 text-right self-end font-mono tabular-nums">
+              <p className="text-[#596363]">
+                Subtotal: {currency}
+                {previewSubtotal.toFixed(2)}
+              </p>
+              <p className="text-[#596363]">
+                Tax ({taxRate}%): {currency}
+                {previewTax.toFixed(2)}
+              </p>
+              <p className="text-base font-bold text-[#222A2A]">
+                Total: {currency}
+                {previewTotal.toFixed(2)}
+              </p>
+            </div>
+          </div>
+
+          <Field label="Notes">
+            <Input value={invNotes} onChange={(e) => setInvNotes(e.target.value)} />
+          </Field>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="secondary" type="button" onClick={() => setCreateOpen(false)}>
