@@ -294,3 +294,102 @@ export function PatientsView({ role }: { role: UserRole }) {
         subtitle="Use synthetic training data only — never real patient details."
         onClose={() => setModalOpen(false)}
         maxWidth="max-w-2xl"
+      >
+        <form onSubmit={handleSave} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label="Full Name" required>
+              <Input
+                value={form.name || ''}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                required
+              />
+            </Field>
+            <Field label="Date of Birth" required>
+              <Input
+                type="date"
+                value={form.dateOfBirth || ''}
+                onChange={(e) => setForm({ ...form, dateOfBirth: e.target.value })}
+                required
+              />
+            </Field>
+            <Field label="Gender">
+              <Select
+                value={form.gender || 'Female'}
+                onChange={(e) =>
+                  setForm({ ...form, gender: e.target.value as Patient['gender'] })
+                }
+              >
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+                <option value="Non-binary">Non-binary</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </Select>
+            </Field>
+            <Field label="Phone Number" required>
+              <Input
+                value={form.phone || ''}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                placeholder="555-0199"
+                required
+              />
+            </Field>
+            <Field label="Email">
+              <Input
+                type="email"
+                value={form.email || ''}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                placeholder="patient@example.sim"
+              />
+            </Field>
+            <Field label="Emergency Contact Name">
+              <Input
+                value={form.emergencyContactName || ''}
+                onChange={(e) =>
+                  setForm({ ...form, emergencyContactName: e.target.value })
+                }
+              />
+            </Field>
+            <Field label="Emergency Contact Phone">
+              <Input
+                value={form.emergencyContactPhone || ''}
+                onChange={(e) =>
+                  setForm({ ...form, emergencyContactPhone: e.target.value })
+                }
+              />
+            </Field>
+            <Field label="Address">
+              <Input
+                value={form.address || ''}
+                onChange={(e) => setForm({ ...form, address: e.target.value })}
+              />
+            </Field>
+          </div>
+          <Field label="Administrative Notes">
+            <Textarea
+              rows={2}
+              value={form.notes || ''}
+              onChange={(e) => setForm({ ...form, notes: e.target.value })}
+              placeholder="Communication preferences or intake notes (no clinical info)."
+            />
+          </Field>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="secondary" type="button" onClick={() => setModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="primary" type="submit" disabled={saving}>
+              {saving ? 'Saving...' : editingId ? 'Save Changes' : 'Register Patient'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Patient Profile & Administrative History Modal */}
+      <Modal
+        open={Boolean(detail)}
+        title={detail ? `${detail.patient.name} (${detail.patient.id})` : ''}
+        subtitle="Fictional patient profile and administrative history"
+        onClose={() => setDetail(null)}
+        maxWidth="max-w-2xl"
+      >
+        {detail && (
+          <div className="space-y-6 text-sm">
