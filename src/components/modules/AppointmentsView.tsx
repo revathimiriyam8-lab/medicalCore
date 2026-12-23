@@ -367,3 +367,96 @@ export function AppointmentsView({ role }: { role: UserRole }) {
                   const doc = staff.find((s) => s.id === e.target.value);
                   setForm({
                     ...form,
+                    doctorId: e.target.value,
+                    departmentId: doc?.departmentId || form.departmentId,
+                  });
+                }}
+                required
+              >
+                <option value="">Select doctor...</option>
+                {staff.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Department" required>
+              <Select
+                value={form.departmentId}
+                onChange={(e) => setForm({ ...form, departmentId: e.target.value })}
+                required
+              >
+                {departments.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Appointment Type" required>
+              <Select
+                value={form.type}
+                onChange={(e) =>
+                  setForm({ ...form, type: e.target.value as Appointment['type'] })
+                }
+              >
+                <option value="Consultation">Consultation</option>
+                <option value="Follow-up">Follow-up</option>
+                <option value="Screening Check">Screening Check</option>
+                <option value="Administrative Review">Administrative Review</option>
+              </Select>
+            </Field>
+            <Field label="Date" required>
+              <Input
+                type="date"
+                value={form.date}
+                onChange={(e) => setForm({ ...form, date: e.target.value })}
+                required
+              />
+            </Field>
+            <div className="grid grid-cols-2 gap-2">
+              <Field label="Time" required>
+                <Input
+                  type="time"
+                  value={form.time}
+                  onChange={(e) => setForm({ ...form, time: e.target.value })}
+                  required
+                />
+              </Field>
+              <Field label="Duration (min)">
+                <Select
+                  value={form.durationMinutes}
+                  onChange={(e) =>
+                    setForm({ ...form, durationMinutes: Number(e.target.value) })
+                  }
+                >
+                  <option value={15}>15</option>
+                  <option value={30}>30</option>
+                  <option value={45}>45</option>
+                  <option value={60}>60</option>
+                </Select>
+              </Field>
+            </div>
+          </div>
+          <Field label="Administrative Notes">
+            <Textarea
+              rows={2}
+              value={form.notes}
+              onChange={(e) => setForm({ ...form, notes: e.target.value })}
+              placeholder="Desk instructions or paperwork reminders (no diagnosis)."
+            />
+          </Field>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="secondary" type="button" onClick={() => setModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="primary" type="submit">
+              Confirm Slot
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
