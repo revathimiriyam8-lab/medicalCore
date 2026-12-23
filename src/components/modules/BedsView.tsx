@@ -181,3 +181,94 @@ export function BedsView({ role }: { role: UserRole }) {
 
       {/* Ward Grids */}
       <div className="space-y-5">
+        {wards.map((w) => (
+          <Card key={w.id} className="p-5">
+            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-4 border-b border-[#E5E3DC]">
+              <div>
+                <h3 className="text-base font-semibold text-[#222A2A]">{w.name}</h3>
+                <p className="text-xs text-[#596363] mt-0.5">
+                  {w.departmentName} · {w.floor} · Configured capacity {w.capacity}
+                </p>
+              </div>
+              <span className="text-xs font-mono text-[#596363]">
+                {w.beds.filter((b) => b.status === 'Available').length} of {w.beds.length} available
+              </span>
+            </div>
+
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {w.beds.map((bed) => {
+                const surface =
+                  bed.status === 'Occupied'
+                    ? 'bg-[#EEF6F5] border-[#C5E0DC]'
+                    : bed.status === 'Maintenance'
+                      ? 'bg-[#FBF3EB] border-[#EDD8C2]'
+                      : 'bg-[#FAF9F6] border-[#E5E3DC]';
+                return (
+                  <div
+                    key={bed.id}
+                    className={`rounded-lg border p-3.5 flex flex-col justify-between gap-3 ${surface}`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-sm font-semibold text-[#222A2A]">
+                          {bed.label}
+                        </span>
+                        <StatusText
+                          label={bed.status}
+                          tone={
+                            bed.status === 'Occupied'
+                              ? 'teal'
+                              : bed.status === 'Maintenance'
+                                ? 'orange'
+                                : 'charcoal'
+                          }
+                        />
+                      </div>
+                      <p className="text-xs text-[#596363] mt-1">{bed.bedType}</p>
+                      <p className="text-xs text-[#222A2A] mt-2 font-medium truncate">
+                        {bed.patientName ? bed.patientName : bed.notes || 'Ready for assignment'}
+                      </p>
+                    </div>
+
+                    {canManage && bed.status !== 'Occupied' && (
+                      <button
+                        type="button"
+                        onClick={() => toggleMaintenance(bed)}
+                        className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#596363] hover:text-[#222A2A] pt-2 border-t border-black/8 cursor-pointer"
+                      >
+                        <Wrench className="w-3 h-3" />
+                        {bed.status === 'Maintenance'
+                          ? 'Return to Available'
+                          : 'Mark Maintenance'}
+                      </button>
+                    )}
+                    {bed.status === 'Occupied' && (
+                      <p className="text-[11px] font-mono text-[#0F5D57] pt-2 border-t border-[#C5E0DC]">
+                        {bed.currentAdmissionId}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </Card>
+        ))}
+      </div>
+
+      <Modal open={wardModal} title="Create Ward" onClose={() => setWardModal(false)}>
+        <form onSubmit={handleCreateWard} className="space-y-4">
+          <Field label="Ward Name" required>
+            <Input
+              value={wardForm.name}
+              onChange={(e) => setWardForm({ ...wardForm, name: e.target.value })}
+              placeholder="e.g. West Annex Observation"
+              required
+            />
+          </Field>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label="Department" required>
+              <Select
+                value={wardForm.departmentId}
+                onChange={(e) => setWardForm({ ...wardForm, departmentId: e.target.value })}
+                required
+              >
