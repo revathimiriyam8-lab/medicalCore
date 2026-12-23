@@ -284,3 +284,99 @@ export function AdmissionsView({ role }: { role: UserRole }) {
                 value={form.patientId}
                 onChange={(e) => setForm({ ...form, patientId: e.target.value })}
                 required
+              >
+                {patients.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} ({p.id})
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Department" required>
+              <Select
+                value={form.departmentId}
+                onChange={(e) => setForm({ ...form, departmentId: e.target.value })}
+                required
+              >
+                {departments.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Assign Available Bed" required>
+              <Select
+                value={form.bedId}
+                onChange={(e) => setForm({ ...form, bedId: e.target.value })}
+                required
+              >
+                {availableBeds.length === 0 ? (
+                  <option value="">No available beds</option>
+                ) : (
+                  availableBeds.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.label} · {b.wardName} ({b.bedType})
+                    </option>
+                  ))
+                )}
+              </Select>
+            </Field>
+            <Field label="Admitting Doctor">
+              <Select
+                value={form.admittingDoctorId}
+                onChange={(e) => setForm({ ...form, admittingDoctorId: e.target.value })}
+              >
+                <option value="">Unassigned</option>
+                {doctors.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Admission Date" required>
+              <Input
+                type="date"
+                value={form.admissionDate}
+                onChange={(e) => setForm({ ...form, admissionDate: e.target.value })}
+                required
+              />
+            </Field>
+            <Field label="Expected Discharge Date" required>
+              <Input
+                type="date"
+                value={form.expectedDischargeDate}
+                onChange={(e) =>
+                  setForm({ ...form, expectedDischargeDate: e.target.value })
+                }
+                required
+              />
+            </Field>
+          </div>
+          <Field label="Administrative Stay Reference">
+            <Input
+              value={form.reason}
+              onChange={(e) => setForm({ ...form, reason: e.target.value })}
+            />
+          </Field>
+          <Field label="Notes">
+            <Textarea
+              rows={2}
+              value={form.notes}
+              onChange={(e) => setForm({ ...form, notes: e.target.value })}
+            />
+          </Field>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="secondary" type="button" onClick={() => setModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="primary" type="submit" disabled={availableBeds.length === 0}>
+              Confirm Admission
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
